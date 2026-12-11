@@ -4,6 +4,8 @@ test("demo request runs through the review pipeline", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: /복잡한 화면을 정리하고/ })).toBeVisible();
   await expect(page.getByRole("img", { name: "이승제 GitHub 프로필 이미지" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "손에 익은 도구들" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "QUALITY & OPS" }).getByText("Playwright", { exact: true })).toBeVisible();
 
   await page.getByLabel("샘플 프로젝트").selectOption("search");
   await page.getByLabel("요구사항").fill("검색 결과의 요약 위젯이 비어 있으면 안내 문구를 보여 주세요.");

@@ -8,5 +8,14 @@ const SwaggerUI = dynamic(() => import("swagger-ui-react"), {
 });
 
 export function SwaggerView() {
-  return <SwaggerUI url="/api/openapi" deepLinking displayRequestDuration />;
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const isGitHubPages = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+
+  return (
+    <SwaggerUI
+      url={`${basePath}${isGitHubPages ? "/api/openapi.json" : "/api/openapi"}`}
+      deepLinking
+      displayRequestDuration
+    />
+  );
 }

@@ -48,6 +48,10 @@ Open `http://localhost:3000`. Swagger UI is at `http://localhost:3000/api-docs`;
 
 The default provider is deterministic and does not call an external model. For an optional OpenAI-compatible provider, copy `.env.example` to `.env.local` and set `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL`. In that mode, request text is sent to the configured provider to produce a plan and independent review. Keep the key server-side. Never add a real key to Git.
 
+## GitHub Pages
+
+Build a static portfolio export with `pnpm build:pages`. The generated site is written to `out/` with the `/ai-delivery-lab` base path. GitHub Pages has no Next.js server runtime, so the interactive demo uses the deterministic sample in the browser and Swagger shows the API contract without an executable request button. The full `POST /api/runs` endpoint and optional LLM provider remain available when the project is run locally or on a server host.
+
 ## Validate
 
 ```bash
@@ -58,7 +62,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-The E2E suite covers a complete demo run, API input validation, and the Swagger/OpenAPI contract.
+The E2E suite covers the scroll-triggered roadmap, a complete demo run, API input validation, and the Swagger/OpenAPI contract.
 
 ## API
 

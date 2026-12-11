@@ -3,7 +3,45 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import type { SimpleIcon } from "simple-icons";
+import {
+  siGithub,
+  siGrafana,
+  siLighthouse,
+  siNextdotjs,
+  siNodedotjs,
+  siOpenapiinitiative,
+  siReact,
+  siTailwindcss,
+  siTypescript,
+  siVitest,
+  siZod,
+} from "simple-icons";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
+import { makeDemoRun } from "@/lib/demo-run";
+
+type StackItem = { name: string; icon: SimpleIcon } | { name: string; icon: "playwright" };
+
+const stackGroups: { label: string; items: StackItem[] }[] = [
+  { label: "FRONTEND", items: [
+    { name: "Next.js", icon: siNextdotjs },
+    { name: "React", icon: siReact },
+    { name: "TypeScript", icon: siTypescript },
+    { name: "Tailwind CSS", icon: siTailwindcss },
+  ] },
+  { label: "API & TOOLING", items: [
+    { name: "Node.js", icon: siNodedotjs },
+    { name: "OpenAPI", icon: siOpenapiinitiative },
+    { name: "Zod", icon: siZod },
+    { name: "GitHub", icon: siGithub },
+  ] },
+  { label: "QUALITY & OPS", items: [
+    { name: "Playwright", icon: "playwright" },
+    { name: "Vitest", icon: siVitest },
+    { name: "Grafana", icon: siGrafana },
+    { name: "Lighthouse", icon: siLighthouse },
+  ] },
+];
 
 const stageOrder = [
   { id: "understand", icon: "01", title: "요구 분석", caption: "모호한 요청을 조건으로" },
@@ -14,6 +52,7 @@ const stageOrder = [
 ] as const;
 
 const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
+const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const roadmapItems = [
   { id: "product-ui", title: "사용자 흐름과 화면", detail: "기획의 조건과 예외를 화면 동작으로 풀고, Figma 시안과 기존 기능을 비교해 빠진 흐름을 채웁니다.", tags: ["React", "Next.js", "UI architecture"] },
@@ -59,6 +98,12 @@ export function LabDashboard() {
     setError("");
     setResult(null);
     try {
+      if (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
+        await new Promise((resolve) => window.setTimeout(resolve, 280));
+        setResult(makeDemoRun({ project, request }));
+        return;
+      }
+
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -86,6 +131,7 @@ export function LabDashboard() {
         <nav className="topnav" aria-label="주요 메뉴">
           <a href="#projects">Work</a>
           <a href="#roadmap">Roadmap</a>
+          <a href="#stack">Stack</a>
           <a href="#approach">Approach</a>
           <Link href="/api-docs">API docs <span aria-hidden="true">↗</span></Link>
         </nav>
@@ -107,7 +153,7 @@ export function LabDashboard() {
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
-          <div className="portrait-frame"><Image src="/profile-avatar.png" alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority /></div>
+          <div className="portrait-frame"><Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority /></div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
       </section>
@@ -146,8 +192,31 @@ export function LabDashboard() {
         </div>
       </section>
 
+      <section className="stack-section wrap" id="stack" aria-labelledby="stack-title">
+        <div className="section-heading stack-heading">
+          <div><p className="eyebrow"><span>03</span> STACK</p><h2 id="stack-title">손에 익은 도구들</h2></div>
+          <p>실제 프로젝트와 데모에서 사용한 기술입니다.<br />아이콘에 마우스를 올리면 이름을 볼 수 있습니다.</p>
+        </div>
+        <div className="stack-groups">
+          {stackGroups.map((group) => <section className="stack-group" aria-label={group.label} key={group.label}>
+            <p className="stack-group-label">{group.label}</p>
+            <ul className="stack-items">
+              {group.items.map((item) => <li className="stack-item" key={item.name} title={item.name}>
+                <span className="stack-icon" aria-hidden="true">
+                  {typeof item.icon === "string"
+                    ? <svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="22" rx="4" /><path d="M4 11h24M10 8h.01M14 8h.01M12 17h8M12 21h5" /></svg>
+                    : <svg viewBox="0 0 24 24" focusable="false" style={{ color: `#${item.icon.hex}` }}><path fill="currentColor" d={item.icon.path} /></svg>}
+                </span>
+                <span className="stack-name">{item.name}</span>
+              </li>)}
+            </ul>
+          </section>)}
+        </div>
+        <p className="stack-brand-note">각 로고는 해당 기술을 식별하기 위한 용도로 표시했습니다.</p>
+      </section>
+
       <section className="work-section wrap" id="projects">
-        <div className="section-heading"><div><p className="eyebrow"><span>03</span> SELECTED WORK</p><h2>직접 만든 것과,<br />직접 설계한 흐름</h2></div><p>개인 프로젝트와 안전한 샌드박스 데모입니다.<br />각 작업의 목적과 기술 선택을 저장소에서 확인할 수 있습니다.</p></div>
+        <div className="section-heading"><div><p className="eyebrow"><span>04</span> SELECTED WORK</p><h2>직접 만든 것과,<br />직접 설계한 흐름</h2></div><p>개인 프로젝트와 안전한 샌드박스 데모입니다.<br />각 작업의 목적과 기술 선택을 저장소에서 확인할 수 있습니다.</p></div>
         <div className="work-grid">
           <a className="work-card work-card-featured" href="https://github.com/leeseungje/ai-delivery-lab" target="_blank" rel="noreferrer"><span className="work-meta">01 / AI DELIVERY SYSTEM</span><h3>AI Delivery Lab</h3><p>요구사항 분석부터 독립 리뷰와 검증 계획까지. 코드 변경 없이 안전하게 시연하는 LLM·하네스 워크플로.</p><div className="work-tags"><span>Next.js</span><span>OpenAPI</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
           <a className="work-card" href="https://github.com/leeseungje/erp_system" target="_blank" rel="noreferrer"><span className="work-meta">02 / WORKFLOW AUTOMATION</span><h3>ERP Automation</h3><p>결재서 작성과 필수 항목 확인 흐름을 가상 데이터로 경험하는 업무 자동화 데모.</p><div className="work-tags"><span>Next.js</span><span>Mock API</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
@@ -158,8 +227,8 @@ export function LabDashboard() {
 
       <section className="lab-section wrap" id="lab">
         <div className="section-heading">
-          <div><p className="eyebrow"><span>04</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
-          <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요.<br />기본 모드는 API 키 없이 실행되는 데모입니다.</p>
+          <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
+          <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요.<br />{process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? "GitHub Pages에서는 샘플 결과를 만듭니다." : "기본 모드는 API 키 없이 실행되는 데모입니다."}</p>
         </div>
 
         <div className="console-grid">
@@ -216,7 +285,7 @@ export function LabDashboard() {
 
       <section className="approach-section wrap" id="approach">
         <div className="section-heading">
-          <div><p className="eyebrow"><span>05</span> ENGINEERING APPROACH</p><h2>AI를 붙이는 곳보다,<br />경계를 설계합니다.</h2></div>
+          <div><p className="eyebrow"><span>06</span> ENGINEERING APPROACH</p><h2>AI를 붙이는 곳보다,<br />경계를 설계합니다.</h2></div>
           <p>요구 분석과 반복 작업은 위임할 수 있어도, 범위와 완료 기준은 사람이 정합니다. 리뷰와 검증은 구현 세션과 분리해 편향을 줄입니다.</p>
         </div>
         <div className="principles-grid">
