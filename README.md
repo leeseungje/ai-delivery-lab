@@ -4,6 +4,8 @@ AI가 만든 결과를 그대로 반영하지 않고, 요구 분석·작업 계�
 
 사내 코드, 내부 프롬프트, 조직명, 계정 정보, 업무 데이터는 사용하지 않습니다. 샘플 프로젝트와 입력은 모두 가상 데이터입니다.
 
+**Live portfolio:** <https://leeseungje.github.io/ai-delivery-lab/>
+
 ## What it demonstrates
 
 - Next.js App Router로 UI와 서버 API를 한 프로젝트에서 운영
