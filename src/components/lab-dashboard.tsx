@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 
 const stageOrder = [
@@ -14,12 +15,44 @@ const stageOrder = [
 
 const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
 
+const roadmapItems = [
+  { id: "product-ui", title: "사용자 흐름과 화면", detail: "기획의 조건과 예외를 화면 동작으로 풀고, Figma 시안과 기존 기능을 비교해 빠진 흐름을 채웁니다.", tags: ["React", "Next.js", "UI architecture"] },
+  { id: "api-contract", title: "API 계약과 데이터 연결", detail: "OpenAPI 계약을 읽어 타입과 검증 기준을 세우고, BFF부터 화면까지 응답 흐름을 연결합니다.", tags: ["OpenAPI", "Zod", "BFF"] },
+  { id: "modernization", title: "레거시 정리와 마이그레이션", detail: "오래된 런타임과 화면 구조를 파악해 공통 컴포넌트를 정리하고 Next.js 기반 구조로 옮깁니다.", tags: ["Migration", "Design system", "Next.js"] },
+  { id: "ai-delivery", title: "AI 개발 흐름 설계", detail: "요구 분석·구현·독립 리뷰·검증을 나누고, 각 단계의 입력과 완료 기준을 직접 정합니다.", tags: ["LLM", "Agents", "Harness"] },
+  { id: "quality-ops", title: "품질 확인과 운영 개선", detail: "변경 범위에 맞춰 테스트하고 실제 운영 신호를 살펴, 발견한 문제를 수정과 재검증까지 이어갑니다.", tags: ["Playwright", "Grafana", "Lighthouse"] },
+] as const;
+
 export function LabDashboard() {
   const [project, setProject] = useState<CreateRunInput["project"]>("worklife");
   const [request, setRequest] = useState(sampleRequest);
   const [result, setResult] = useState<RunResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const section = document.querySelector<HTMLElement>("#roadmap");
+    const steps = section?.querySelectorAll<HTMLElement>("[data-roadmap-step]");
+    if (!steps?.length || !("IntersectionObserver" in window)) return;
+
+    const observer = new IntersectionObserver((entries) => {
+      const newlyChecked = entries
+        .filter((entry) => entry.isIntersecting)
+        .map((entry) => (entry.target as HTMLElement).dataset.roadmapStep)
+        .filter((id): id is string => Boolean(id));
+      if (newlyChecked.length) {
+        setCheckedRoadmap((current) => {
+          const next = new Set(current);
+          newlyChecked.forEach((id) => next.add(id));
+          return next;
+        });
+      }
+    }, { rootMargin: "0px 0px -18% 0px", threshold: 0.2 });
+
+    steps.forEach((step) => observer.observe(step));
+    return () => observer.disconnect();
+  }, []);
 
   async function runDemo() {
     setBusy(true);
@@ -47,47 +80,85 @@ export function LabDashboard() {
     <main>
       <header className="topbar">
         <Link className="brand" href="/" aria-label="AI Delivery Lab 홈">
-          <span className="brand-mark">A<span>·</span>D</span>
-          <span className="brand-name">AI DELIVERY LAB</span>
+          <span className="brand-mark">SL</span>
+          <span className="brand-name">SEUNGJE LEE <small> / FRONTEND ENGINEER</small></span>
         </Link>
         <nav className="topnav" aria-label="주요 메뉴">
+          <a href="#projects">Work</a>
+          <a href="#roadmap">Roadmap</a>
           <a href="#approach">Approach</a>
-          <a href="#projects">Selected work</a>
           <Link href="/api-docs">API docs <span aria-hidden="true">↗</span></Link>
         </nav>
-        <span className="top-status"><i /> PERSONAL SANDBOX</span>
+        <a className="top-status github-link" href="https://github.com/leeseungje" target="_blank" rel="noreferrer"><i /> GITHUB <span aria-hidden="true">↗</span></a>
       </header>
 
-      <section className="hero wrap">
+      <section className="hero wrap" id="about">
         <div className="hero-copy">
-          <p className="eyebrow"><span>01</span> ENGINEERING NOTES / 2026</p>
-          <h1>빠르게 맡기고,<br /><em>다시 확인합니다.</em></h1>
-          <p className="hero-lead">AI가 만든 결과를 그대로 믿지 않습니다. 요구를 정리하고, 구현 계획을 나누고, 독립 리뷰와 검증 기준을 통과시키는 개발 흐름을 설계합니다.</p>
+          <p className="eyebrow"><span>01</span> 17 YEARS IN FRONTEND</p>
+          <h1>복잡한 화면을 정리하고,<br /><em>개발 흐름을 설계합니다.</em></h1>
+          <p className="hero-lead">안녕하세요, 이승제입니다. 오래된 서비스는 다음 구조로 옮기고, 반복되는 개발 과정은 자동화해 왔습니다. AI에 일을 맡길 때도 완료 기준과 검증은 직접 챙깁니다.</p>
           <div className="hero-actions">
-            <a className="button button-primary" href="#lab">데모 실행 <span aria-hidden="true">↓</span></a>
-            <Link className="button button-quiet" href="/api-docs">Swagger API 보기 <span aria-hidden="true">↗</span></Link>
+            <a className="button button-primary" href="#projects">대표 작업 보기 <span aria-hidden="true">↓</span></a>
+            <a className="button button-quiet" href="#lab">AI 개발 데모 <span aria-hidden="true">↗</span></a>
           </div>
-          <div className="hero-footnote"><span className="pulse" /> SANDBOX MODE <span className="divider" /> 코드 수정·배포 없이 흐름만 시연합니다</div>
+          <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
-        <div className="hero-art" aria-label="5단계 검증 파이프라인 시각화">
-          <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-          <div className="core-card"><span className="core-kicker">DELIVERY LOOP</span><span className="core-title">AI <b>×</b> HUMAN</span><span className="core-sub">작업 위임 + 결과 검증</span></div>
-          <span className="orbit-node node-a">SPEC</span><span className="orbit-node node-b">BUILD</span><span className="orbit-node node-c">REVIEW</span><span className="orbit-node node-d">VERIFY</span>
-          <span className="art-coordinate">37° 29′ 57″ N<br />126° 53′ 21″ E</span>
+        <div className="hero-art" aria-label="GitHub 프로필 이미지와 경력">
+          <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
+          <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
+          <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
+          <div className="portrait-frame"><Image src="/profile-avatar.png" alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority /></div>
+          <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
-        <div className="hero-index">01 <span>/ 04</span></div>
       </section>
 
       <section className="proof-strip wrap" aria-label="프로젝트 요약">
-        <div><span className="proof-label">EXPERIENCE</span><strong>17<span>+</span> years</strong><small>Frontend engineering</small></div>
-        <div><span className="proof-label">FOCUS</span><strong>Delivery systems</strong><small>Legacy · API · Quality</small></div>
-        <div><span className="proof-label">METHOD</span><strong>Human in the loop</strong><small>AI execution, human decisions</small></div>
-        <div className="proof-note">현업에서 얻은 원칙을<br />가상의 데이터로 재구성한 개인 실험실</div>
+        <div><span className="proof-label">01 / STRUCTURE</span><strong>Legacy → Next.js</strong><small>서비스 이관과 구조 정리</small></div>
+        <div><span className="proof-label">02 / CONTRACT</span><strong>API → UI</strong><small>계약부터 화면까지 연결</small></div>
+        <div><span className="proof-label">03 / DELIVERY</span><strong>AI + Verification</strong><small>위임과 독립 검증을 함께</small></div>
+        <div className="proof-note">17년 동안 쌓은 FE 경험을<br />실제 작업과 개인 데모로 보여줍니다</div>
+      </section>
+
+      <section className="roadmap-section wrap" id="roadmap" aria-labelledby="roadmap-title">
+        <div className="section-heading roadmap-heading">
+          <div><p className="eyebrow"><span>02</span> CAPABILITY ROADMAP</p><h2 id="roadmap-title">어디까지 만들 수 있는지,<br />작업으로 보여드립니다.</h2></div>
+          <p>스크롤을 따라가며 실제로 다뤄 온 개발 범위를 확인해 보세요.<br />각 단계가 화면에 들어오면 체크됩니다.</p>
+        </div>
+        <div className="roadmap-board">
+          <aside className="roadmap-summary">
+            <span className="roadmap-kicker">FROM INTERFACE TO DELIVERY</span>
+            <strong><span>{checkedRoadmap.size.toString().padStart(2, "0")}</span> / {roadmapItems.length.toString().padStart(2, "0")}</strong>
+            <p>스크롤로 확인한 역량</p>
+            <div className="roadmap-meter" role="progressbar" aria-label="로드맵 확인 진행률" aria-valuemin={0} aria-valuemax={roadmapItems.length} aria-valuenow={checkedRoadmap.size}>
+              <span style={{ width: `${(checkedRoadmap.size / roadmapItems.length) * 100}%` }} />
+            </div>
+            <small>기획 이해부터 구현, 검증과 운영까지</small>
+          </aside>
+          <ol className="roadmap-list">
+            {roadmapItems.map((item, index) => {
+              const checked = checkedRoadmap.has(item.id);
+              return <li className={`roadmap-step${checked ? " is-checked" : ""}`} data-roadmap-step={item.id} data-testid={`roadmap-step-${item.id}`} key={item.id}>
+                <span className="roadmap-check" aria-label={checked ? "확인 완료" : "스크롤하여 확인"}>{checked ? "✓" : String(index + 1).padStart(2, "0")}</span>
+                <div className="roadmap-step-copy"><div className="roadmap-step-title"><h3>{item.title}</h3><span>{checked ? "CHECKED" : "IN SCOPE"}</span></div><p>{item.detail}</p><div className="roadmap-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</div></div>
+              </li>;
+            })}
+          </ol>
+        </div>
+      </section>
+
+      <section className="work-section wrap" id="projects">
+        <div className="section-heading"><div><p className="eyebrow"><span>03</span> SELECTED WORK</p><h2>직접 만든 것과,<br />직접 설계한 흐름</h2></div><p>개인 프로젝트와 안전한 샌드박스 데모입니다.<br />각 작업의 목적과 기술 선택을 저장소에서 확인할 수 있습니다.</p></div>
+        <div className="work-grid">
+          <a className="work-card work-card-featured" href="https://github.com/leeseungje/ai-delivery-lab" target="_blank" rel="noreferrer"><span className="work-meta">01 / AI DELIVERY SYSTEM</span><h3>AI Delivery Lab</h3><p>요구사항 분석부터 독립 리뷰와 검증 계획까지. 코드 변경 없이 안전하게 시연하는 LLM·하네스 워크플로.</p><div className="work-tags"><span>Next.js</span><span>OpenAPI</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
+          <a className="work-card" href="https://github.com/leeseungje/erp_system" target="_blank" rel="noreferrer"><span className="work-meta">02 / WORKFLOW AUTOMATION</span><h3>ERP Automation</h3><p>결재서 작성과 필수 항목 확인 흐름을 가상 데이터로 경험하는 업무 자동화 데모.</p><div className="work-tags"><span>Next.js</span><span>Mock API</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
+          <a className="work-card" href="https://github.com/leeseungje/dokkaebi-poker" target="_blank" rel="noreferrer"><span className="work-meta">03 / GAME SYSTEMS</span><h3>Dokkaebi Poker</h3><p>게임 규칙과 화면을 분리하고, 점수 계산과 효과 조합을 테스트 가능한 구조로 구현.</p><div className="work-tags"><span>TypeScript</span><span>Vite</span><span>Vitest</span></div><span className="work-arrow">↗</span></a>
+        </div>
+        <p className="privacy-note"><span>PUBLIC BY DESIGN</span> 회사 내부 코드·프롬프트·계정 정보·업무 데이터는 공개하지 않습니다.</p>
       </section>
 
       <section className="lab-section wrap" id="lab">
         <div className="section-heading">
-          <div><p className="eyebrow"><span>02</span> INTERACTIVE DEMO</p><h2>Delivery control room</h2></div>
+          <div><p className="eyebrow"><span>04</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
           <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요.<br />기본 모드는 API 키 없이 실행되는 데모입니다.</p>
         </div>
 
@@ -145,7 +216,7 @@ export function LabDashboard() {
 
       <section className="approach-section wrap" id="approach">
         <div className="section-heading">
-          <div><p className="eyebrow"><span>03</span> ENGINEERING APPROACH</p><h2>AI를 붙이는 곳보다,<br />경계를 설계합니다.</h2></div>
+          <div><p className="eyebrow"><span>05</span> ENGINEERING APPROACH</p><h2>AI를 붙이는 곳보다,<br />경계를 설계합니다.</h2></div>
           <p>요구 분석과 반복 작업은 위임할 수 있어도, 범위와 완료 기준은 사람이 정합니다. 리뷰와 검증은 구현 세션과 분리해 편향을 줄입니다.</p>
         </div>
         <div className="principles-grid">
@@ -155,17 +226,7 @@ export function LabDashboard() {
         </div>
       </section>
 
-      <section className="work-section wrap" id="projects">
-        <div className="section-heading"><div><p className="eyebrow"><span>04</span> SELECTED WORK</p><h2>공개 가능한 프로젝트</h2></div><p>각 저장소의 목표와 판단 과정을 README에서 바로 확인할 수 있도록 정리합니다.</p></div>
-        <div className="work-grid">
-          <a className="work-card" href="https://github.com/leeseungje/erp_system" target="_blank" rel="noreferrer"><span className="work-meta">01 / WORKFLOW AUTOMATION</span><h3>ERP Automation System</h3><p>결재 입력·누락 확인·결재자 지정 흐름을 가상 데이터로 구성한 자동화 데모.</p><div className="work-tags"><span>Next.js</span><span>Mock API</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
-          <a className="work-card" href="https://github.com/leeseungje/dokkaebi-poker" target="_blank" rel="noreferrer"><span className="work-meta">02 / GAME SYSTEMS</span><h3>Dokkaebi Poker</h3><p>게임 규칙과 화면을 분리하고, 점수 계산·효과 조합을 테스트 가능한 구조로 만든 덱빌딩 게임.</p><div className="work-tags"><span>TypeScript</span><span>Vite</span><span>Vitest</span></div><span className="work-arrow">↗</span></a>
-          <Link className="work-card work-card-outline" href="/api-docs"><span className="work-meta">03 / API CONTRACT</span><h3>Swagger API</h3><p>요청 검증부터 결과 반환까지 직접 호출해 보는 OpenAPI 계약.</p><div className="work-tags"><span>OpenAPI 3</span><span>Zod</span><span>Next Route Handler</span></div><span className="work-arrow">↗</span></Link>
-        </div>
-        <p className="privacy-note"><span>PRIVATE BY DESIGN</span> 사내 코드·프롬프트·계정 정보·업무 데이터는 이 데모에 포함하지 않습니다.</p>
-      </section>
-
-      <footer className="footer wrap"><Link className="brand" href="/"><span className="brand-mark">A<span>·</span>D</span><span className="brand-name">AI DELIVERY LAB</span></Link><span>Built as an independent engineering demo · 2026</span><Link href="/api-docs">Open API reference ↗</Link></footer>
+      <footer className="footer wrap"><Link className="brand" href="/"><span className="brand-mark">SL</span><span className="brand-name">SEUNGJE LEE</span></Link><span>Built with Next.js · TypeScript · a little curiosity</span><Link href="https://github.com/leeseungje" target="_blank" rel="noreferrer">GitHub profile ↗</Link></footer>
     </main>
   );
 }

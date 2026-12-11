@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("demo request runs through the review pipeline", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /빠르게 맡기고/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /복잡한 화면을 정리하고/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: "이승제 GitHub 프로필 이미지" })).toBeVisible();
 
   await page.getByLabel("샘플 프로젝트").selectOption("search");
   await page.getByLabel("요구사항").fill("검색 결과의 요약 위젯이 비어 있으면 안내 문구를 보여 주세요.");
@@ -22,6 +23,19 @@ test("short requests are rejected by the API contract", async ({ request }) => {
   expect(response.status()).toBe(400);
   const body = await response.json();
   expect(body.error).toBe("입력값을 확인해 주세요.");
+});
+
+test("roadmap steps check off as they enter the viewport", async ({ page }) => {
+  await page.goto("/");
+  const firstStep = page.getByTestId("roadmap-step-product-ui");
+  await firstStep.scrollIntoViewIfNeeded();
+  await expect(firstStep).toHaveClass(/is-checked/);
+  const progress = page.getByRole("progressbar", { name: "로드맵 확인 진행률" });
+  await expect.poll(async () => Number(await progress.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+
+  const lastStep = page.getByTestId("roadmap-step-quality-ops");
+  await lastStep.scrollIntoViewIfNeeded();
+  await expect(lastStep).toHaveClass(/is-checked/);
 });
 
 test("Swagger page exposes the OpenAPI contract", async ({ page }) => {
