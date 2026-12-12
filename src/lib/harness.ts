@@ -17,21 +17,23 @@ type ModelReview = {
 const stageTitles = ["요구사항 분석", "작업 계획", "독립 리뷰", "검증 계획", "결과 정리"] as const;
 
 export function hasModelCredentials() {
-  return Boolean(process.env.LLM_API_KEY || process.env.OPENAI_API_KEY);
+  return Boolean(process.env.GROQ_API_KEY || process.env.LLM_API_KEY || process.env.OPENAI_API_KEY);
 }
 
 export class ModelRequestError extends Error {
-  constructor(readonly status: number, readonly code?: string) {
+  constructor(readonly status: number, readonly code?: string, readonly provider = "AI API") {
     super(`LLM 요청이 실패했습니다. (${status})`);
   }
 }
 
 export async function requestModel<T>(system: string, prompt: string, maxCompletionTokens?: number): Promise<T> {
-  const apiKey = process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error("LLM_API_KEY가 설정되지 않았습니다.");
+  const groqKey = process.env.GROQ_API_KEY;
+  const apiKey = groqKey || process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error("AI 모델의 API 키가 설정되지 않았습니다.");
 
-  const baseUrl = (process.env.LLM_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
-  const model = process.env.LLM_MODEL ?? "gpt-4o-mini";
+  const baseUrl = groqKey ? "https://api.groq.com/openai/v1"
+    : (process.env.LLM_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
+  const model = groqKey ? "openai/gpt-oss-20b" : process.env.LLM_MODEL ?? "gpt-4o-mini";
   const response = await fetch(`${baseUrl}/chat/completions`, {
     method: "POST",
     headers: {
@@ -42,7 +44,9 @@ export async function requestModel<T>(system: string, prompt: string, maxComplet
       model,
       temperature: 0.2,
       response_format: { type: "json_object" },
-      ...(maxCompletionTokens && { max_completion_tokens: maxCompletionTokens }),
+      ...(groqKey
+        ? { reasoning_effort: "low", include_reasoning: false, max_completion_tokens: 1200 }
+        : maxCompletionTokens && { max_completion_tokens: maxCompletionTokens }),
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
@@ -55,7 +59,7 @@ export async function requestModel<T>(system: string, prompt: string, maxComplet
   if (!response.ok) {
     const failure = await response.json().catch(() => null) as { error?: { code?: unknown; type?: unknown } } | null;
     const code = [failure?.error?.code, failure?.error?.type].find((value) => typeof value === "string");
-    throw new ModelRequestError(response.status, code);
+    throw new ModelRequestError(response.status, code, groqKey ? "Groq" : process.env.LLM_BASE_URL ? "AI API" : "OpenAI");
   }
   const payload = (await response.json()) as {
     choices?: Array<{ message?: { content?: string } }>;

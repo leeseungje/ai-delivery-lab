@@ -53,12 +53,12 @@ export async function POST(request: Request) {
     if (error instanceof ModelRequestError && error.status === 429) {
       if (error.code && quotaErrors.has(error.code)) {
         return NextResponse.json({
-          error: "OpenAI API 사용 한도에 걸렸습니다. API 크레딧 잔액과 프로젝트 사용 한도를 확인해 주세요.",
+          error: `${error.provider} 사용 한도에 걸렸습니다. 계정의 API 사용량과 한도를 확인해 주세요.`,
           reason: "quota",
         }, { status: 429 });
       }
       return NextResponse.json({
-        error: "OpenAI가 요청을 제한했습니다. 잠시 후 다시 시도해 주세요.",
+        error: `${error.provider} 요청 한도에 걸렸습니다. 잠시 후 다시 시도해 주세요.`,
         reason: "rate_limit",
       }, { status: 429 });
     }

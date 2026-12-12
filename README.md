@@ -54,6 +54,8 @@ To enable model calls locally, set `LLM_API_KEY` or `OPENAI_API_KEY` in an untra
 
 Import the repository as a Next.js project and use the normal `pnpm build` command. Add `OPENAI_API_KEY` or `LLM_API_KEY` as a server environment variable for the deployment and redeploy. Use the Preview environment to test the integration before sharing a production URL.
 
+To use the Groq Free tier instead, set `GROQ_API_KEY` in the same server environment and redeploy. When this key is present, the server uses Groq's `openai/gpt-oss-20b` and does not fall back to OpenAI. The project follows the limits of the Groq account associated with the key.
+
 `POST /api/customize` receives a prompt and the current appearance, asks the configured model for a partial set of display settings, and validates that result with Zod. The browser applies the result to the current page. The route shares the configured model provider with `POST /api/runs`. Keep provider keys out of the browser and Git.
 
 ## GitHub Pages
