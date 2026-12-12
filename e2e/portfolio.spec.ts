@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the portrait guide works with reduced motion and links to selected work", async ({ page }) => {
+test("the portrait guide starts a tour at the chosen project and uses reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const portrait = page.getByRole("button", { name: "캐릭터의 포트폴리오 안내" });
@@ -10,15 +10,28 @@ test("the portrait guide works with reduced motion and links to selected work", 
   await portrait.press("Enter");
   await expect(guide).toBeVisible();
   await expect(portrait).toHaveAttribute("aria-expanded", "true");
-  await guide.getByRole("link", { name: "대표 작업 영상" }).press("Escape");
+  const erp = guide.getByRole("link", { name: "반복되는 결재 업무 줄이기" });
+  await erp.press("Escape");
   await expect(guide).toBeHidden();
   await expect(portrait).toBeFocused();
 
   await portrait.press("Space");
-  await guide.getByRole("link", { name: "대표 작업 영상" }).click();
-  await expect(page).toHaveURL(/#projects$/);
+  await erp.click();
+  await expect(page).toHaveURL(/#work-preview$/);
   await expect(guide).toBeHidden();
   await expect(portrait).toBeInViewport();
+  const preview = page.locator("#work-preview");
+  const video = preview.locator("video");
+  await expect(video).toHaveAttribute("src", /erp\.webm$/);
+  await expect(video).not.toHaveAttribute("autoplay");
+  await expect(preview.getByText("제가 한 일")).toBeVisible();
+  const next = preview.getByRole("button", { name: "다음 작업 보기" });
+  await next.click();
+  await expect(video).toHaveAttribute("src", /poker\.webm$/);
+  await next.click();
+  await expect(video).toHaveAttribute("src", /delivery\.webm$/);
+  await preview.getByRole("button", { name: "둘러보기 마치기" }).click();
+  await expect(preview.getByText("제가 한 일")).toBeHidden();
 });
 
 test("demo request runs through the review pipeline", async ({ page }) => {

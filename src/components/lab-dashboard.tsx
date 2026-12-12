@@ -20,7 +20,8 @@ import {
 } from "simple-icons";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { CharacterPreviewLab } from "./character-preview-lab";
-import { SelectedWork } from "./selected-work";
+import { SelectedWork, workTourOptions } from "./selected-work";
+import type { WorkTour } from "./selected-work";
 import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
@@ -116,6 +117,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
   const portraitGuideRef = useRef<HTMLElement>(null);
   const portraitButtonRef = useRef<HTMLButtonElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [workTour, setWorkTour] = useState<WorkTour | null>(null);
   const portraitReactionRef = useRef({ index: 0, animation: null as Animation | null });
   const stackRef = useRef<HTMLDivElement>(null);
 
@@ -387,17 +389,22 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
           </div></div>
           {guideOpen && (
             <nav className="portrait-guide" id="portrait-guide" ref={portraitGuideRef} aria-label="캐릭터 안내">
-              <p>어디부터 볼까요?</p>
-              <a href="#projects" onClick={() => setGuideOpen(false)}>대표 작업 영상</a>
-              <a href="#lab" onClick={() => setGuideOpen(false)}>캐릭터·포트폴리오 꾸미기</a>
-              {!isStaticPortfolio && <a href="#delivery-review" onClick={() => setGuideOpen(false)}>AI Delivery Lab</a>}
+              <p>어떤 작업부터 볼까요?</p>
+              {workTourOptions.map(({ id, tourLabel }) => (
+                <a className="portrait-tour-choice" href="#work-preview" key={id} onClick={() => {
+                  setWorkTour({ start: id, step: 0, autoplay: !window.matchMedia("(prefers-reduced-motion: reduce)").matches });
+                  setGuideOpen(false);
+                }}>{tourLabel} <span aria-hidden="true">→</span></a>
+              ))}
+              <a href="#lab" onClick={() => setGuideOpen(false)}>캐릭터 만들기·페이지 꾸미기</a>
+              {!isStaticPortfolio && <a href="#delivery-review" onClick={() => setGuideOpen(false)}>개발 요청을 AI로 검토하기</a>}
               <button type="button" aria-label="캐릭터 안내 닫기" onClick={() => {
                 setGuideOpen(false);
                 portraitButtonRef.current?.focus({ preventScroll: true });
               }}>×</button>
             </nav>
           )}
-          <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
+          <div className="portrait-caption"><strong>이승제</strong><span>캐릭터를 누르면 작업을 소개해요</span></div>
         </div>
       </section>
 
@@ -459,7 +466,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
         <p className="stack-brand-note">각 로고는 해당 기술을 식별하기 위한 용도로 표시했습니다.</p>
       </section>
 
-      <SelectedWork />
+      <SelectedWork tour={workTour} onTourChange={setWorkTour} />
 
       <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} onAppearanceChange={(changes) => {
         setAppearance((current) => ({ ...current, ...changes }));
