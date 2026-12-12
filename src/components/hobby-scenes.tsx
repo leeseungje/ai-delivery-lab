@@ -14,6 +14,14 @@ const greetings = {
     game:    ["주말엔 게임으로 몰입해요.", "영화와 번갈아 맡는 쉼 담당이에요."]
   } satisfies Record<HobbyId, [string, string]>;
 const hobbyIds = Object.keys(greetings) as HobbyId[];
+const portraits = {
+  workout: "운동복과 헤어밴드를 착용한 고릴라",
+  movie: "팝콘을 든 고릴라",
+  music: "헤드폰을 쓴 고릴라",
+  drive: "선글라스를 쓰고 운전대를 잡은 고릴라",
+  travel: "모자와 배낭을 챙긴 고릴라",
+  game: "게임 컨트롤러를 든 고릴라",
+} satisfies Record<HobbyId, string>;
 const reactionLines = [
     ["점프 한 번!", "몸만 움직여요. 표정은 그대로예요."],
     ["흔들흔들!", "가이드를 눌러 줘서 고마워요."],
@@ -23,7 +31,7 @@ const reactionClasses = ["react-jump", "react-wiggle", "react-bow"];
 
 export function HobbyScenes() {
   const [active, setActive] = useState<HobbyId>("workout");
-  const [speech, setSpeech] = useState(["안녕! 나는 취미 가이드야.", "아래 탭을 눌러 봐. 취미마다 한마디씩 소개해 줄게.", "평소엔 살살 흔들리고, 눈만 깜빡여요"]);
+  const [speech, setSpeech] = useState(["안녕! 나는 취미 가이드야.", "아래 탭을 눌러 봐. 취미마다 한마디씩 소개해 줄게.", "취미를 고르면 내 모습도 바뀌어요."]);
   const [bubbleId, setBubbleId] = useState(0);
   const guide = useRef<HTMLButtonElement>(null);
   const nextReaction = useRef(0);
@@ -95,15 +103,25 @@ export function HobbyScenes() {
         <span className="htag">몰입 · <b>영화와 게임</b></span>
       </div>
     </div>
-    
+
         <div className="guide-stage">
           <div role="status" className="bubble" key={bubbleId} data-pop={bubbleId > 0}>
             {speech[0]}{speech.length === 3 && <span> {speech[1]}</span>}
             <small>{speech.at(-1)}</small>
           </div>
           <button type="button" className="gorilla-wrap" ref={guide} aria-label="취미 가이드 누르기" onClick={react}>
-            <Image src={`${basePath}/hobby-gorilla.png`} alt="" width={220} height={220} unoptimized priority />
-            <span className="lid left" /><span className="lid right" />
+            <Image
+              src={`${basePath}/hobbies/${active}.webp`}
+              alt={portraits[active]}
+              width={220}
+              height={220}
+              loading="eager"
+              unoptimized
+            />
+            {active !== "drive" && <>
+              <span className="lid left" aria-hidden="true" />
+              <span className="lid right" aria-hidden="true" />
+            </>}
           </button>
           <div className="gorilla-shadow" aria-hidden="true" />
         </div>

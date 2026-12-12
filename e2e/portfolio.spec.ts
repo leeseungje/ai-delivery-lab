@@ -7,12 +7,19 @@ test("the hobby tab matches the six prototype categories", async ({ page }) => {
   await expect(page.getByRole("tablist")).toHaveCSS("position", "sticky");
   await expect.poll(() => page.locator(".gorilla-wrap").evaluate((button) => button.getAnimations().some((animation) => animation instanceof CSSAnimation && animation.animationName === "sway"))).toBe(true);
   const tabs = page.getByRole("tab");
+  const portrait = page.getByRole("button", { name: "취미 가이드 누르기" }).locator("img");
+  const portraitSources = new Set<string>();
   await expect(tabs).toHaveText(["운동", "영화", "음악감상", "드라이브", "여행", "게임"]);
   for (const tab of await tabs.all()) {
     await tab.click();
     await expect(tab).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("tabpanel")).toHaveAccessibleName((await tab.innerText()).trim());
+    const id = await tab.getAttribute("data-hobby");
+    await expect(portrait).toHaveAttribute("src", new RegExp(`/hobbies/${id}\\.webp$`));
+    await expect.poll(() => portrait.evaluate((img: HTMLImageElement) => img.decode().then(() => img.currentSrc))).toMatch(new RegExp(`/hobbies/${id}\\.webp$`));
+    portraitSources.add((await portrait.getAttribute("src")) ?? "");
   }
+  expect(portraitSources.size).toBe(6);
   await tabs.last().press("ArrowRight");
   await expect(tabs.first()).toBeFocused();
   await expect(tabs.first()).toHaveAttribute("aria-selected", "true");
