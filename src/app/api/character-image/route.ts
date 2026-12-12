@@ -9,22 +9,24 @@ const output = z.object({
   success: z.literal(true),
   result: z.object({ image: z.string().min(1).max(4_000_000).regex(/^[A-Za-z0-9+/]+={0,2}$/) }),
 });
-const visualBrief = z.object({ subject: z.string().trim().min(1).max(160), description: z.string().trim().min(1).max(1000), animal: z.boolean() }).strict();
+const visualBrief = z.object({ subject: z.string().trim().min(1).max(160), description: z.string().trim().min(1).max(1000) }).strict();
 
 async function imagePrompt(prompt: string) {
   const simpleRequest = prompt.replace(/[\s.!。]+/g, "");
+  const asksForChick = /^(?:귀여운|노란)?병아리(?:를)?(?:만들어|그려)/.test(simpleRequest);
+  const chickSubject = "A living, cute baby chicken with soft yellow feathers, a small orange beak, and two tiny wings.";
   if (/^(?:귀여운|노란)?병아리(?:를)?(?:만들어|그려)(?:줘|주세요)$/.test(simpleRequest)) {
-    return "One actual fluffy yellow baby chicken (a hatchling chick), with a small orange beak, two little wings, and bird feet. Full-body whimsical flat animal illustration, simple neutral background.";
+    return `${chickSubject} A full-body whimsical flat illustration on a simple neutral background.`;
   }
   if (/^[\x00-\x7f]+$/.test(prompt)) return `Draw a single illustration of this exact requested subject: ${prompt}`;
   if (!hasModelCredentials()) return null;
 
   const brief = visualBrief.parse(await requestModel(
-    "Translate the user's request into an English visual brief for an illustration. Preserve their subject, age, species, colors, clothing, and style. Put the literal subject in subject, describe the visible illustration in description, and set animal to true only when the central character is an animal and a humanized version was not requested. A Korean 병아리 is a baby chicken (hatchling chick), never a human character. Return JSON with subject, description, and animal.",
-    JSON.stringify({ prompt }),
+    "Write a positive English image prompt for the user's requested character. Use the confirmed subject if supplied. Describe only things that should be visible. Keep the requested species, age, colors, clothing, and style. For a living animal describe its feathers, fur, or skin. Omit exclusions and technical language. Return JSON with subject and description.",
+    JSON.stringify({ prompt, confirmedSubject: asksForChick ? chickSubject : undefined }),
     900,
   ));
-  return `Central subject: ${brief.subject}. ${brief.description}${brief.animal ? " Show the actual animal with its recognizable anatomy." : ""}`;
+  return `${asksForChick ? chickSubject : `Central subject: ${brief.subject}.`} ${brief.description}`;
 }
 
 export async function POST(request: Request) {

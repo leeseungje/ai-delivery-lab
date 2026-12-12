@@ -373,39 +373,81 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .character-lab-examples button { padding: 6px 9px; border: 1px solid #bfcbbd; border-radius: 99px; background: #edf3e9; color: var(--deep); font-size: 12px; }
 .character-lab-examples button:hover { background: var(--mint); }
 .character-lab-preview { display: grid; place-items: center; scroll-margin-top: 16px; background: #e8eee5; }
-.character-generating { width: min(100%, 260px); text-align: center; }
+.character-lab-preview[aria-busy="true"] {
+  min-height: 306px;
+  border-color: #305347;
+  background: radial-gradient(ellipse at 50% 39%, #24483c, #142d27 53%, #10211f 86%);
+}
+.character-generating { width: min(100%, 310px); text-align: center; }
 .character-generating-art {
   position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  margin-bottom: 12px;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: radial-gradient(circle at 51% 38%, var(--mint), transparent 67%), var(--paper);
+  height: 176px;
+  margin-bottom: 14px;
+  isolation: isolate;
+}
+.character-generating-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: linear-gradient(#b0f8d214 1px, transparent 1px), linear-gradient(90deg, #b0f8d214 1px, transparent 1px);
+  background-size: 19px 19px;
+  background-position: center;
+  mask-image: radial-gradient(ellipse, #000 18%, transparent 72%);
 }
 .character-generating-frame {
-  width: 38%;
+  position: relative;
+  width: 116px;
   aspect-ratio: 1;
-  border: 1px solid currentColor;
-  border-radius: 23% 23% 29% 29%;
-  color: var(--ink);
-  opacity: .24;
-  rotate: -10deg;
-  box-shadow: 8px 7px 0 -1px var(--paper), 9px 8px 0 -1px currentColor;
+  overflow: hidden;
+  rotate: -8deg;
+  border: 1px solid #9adfbc75;
+  border-radius: 17px;
+  background: linear-gradient(155deg, #45715b 0%, #294d41 55%, #213d33 100%);
+  box-shadow: 9px 10px 0 #142d24, 10px 11px 0 #56816b50, 0 12px 36px #0a1d17aa;
 }
-.character-generating-dots { position: absolute; bottom: 18%; display: flex; gap: 6px; color: var(--ink); }
-.character-generating-dots i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .65; }
-.character-generating strong { display: block; color: var(--ink); font-size: 15px; }
-.character-generating p { margin: 4px 0 0; color: #465e51; font-size: 12px; }
-[data-portfolio-palette="black"] .character-generating p { color: var(--muted); }
-[data-portfolio-palette="black"] .character-generating-art { background: radial-gradient(circle at 51% 38%, #345047, transparent 67%), var(--paper); }
+.character-generating-frame::before {
+  content: "";
+  position: absolute;
+  top: 20%;
+  right: 23%;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #dbf5ab;
+  box-shadow: 0 0 18px #d1efa199;
+}
+.character-generating-frame i {
+  position: absolute;
+  inset: 41% 12% 15%;
+  background: linear-gradient(145deg, #a4d5ac, #4a8a6b);
+  clip-path: polygon(0 100%, 31% 16%, 52% 62%, 68% 36%, 100% 100%);
+}
+.character-generating-frame::after {
+  content: "";
+  position: absolute;
+  inset: -15% auto -15% -42%;
+  width: 33%;
+  transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, #d8ffce3d, transparent);
+}
+.character-generating strong { display: block; color: #f2fcf5; font-size: 17px; letter-spacing: -.035em; }
+.character-generating p {
+  display: -webkit-box;
+  margin: 6px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: #b4d4c4;
+  font-size: 12px;
+  line-height: 1.5;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .character-generating-dots i { animation: character-loading-pulse 1.2s ease-in-out infinite; }
-  .character-generating-dots i:nth-child(2) { animation-delay: .15s; }
-  .character-generating-dots i:nth-child(3) { animation-delay: .3s; }
-  @keyframes character-loading-pulse { 50% { translate: 0 -4px; opacity: .32; } }
+  .character-generating-frame::after { animation: character-loading-light 2.5s ease-in-out infinite; }
+  @keyframes character-loading-light { 68%, 100% { translate: 500% 0; } }
 }
 .portfolio-customizer { margin-top: 14px; }
 .portfolio-customizer h3 { margin: 0; font-size: 22px; line-height: 1.2; }

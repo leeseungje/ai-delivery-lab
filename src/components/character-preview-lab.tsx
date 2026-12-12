@@ -274,11 +274,10 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
           </figure> : generating ? (
             <div className="character-generating">
               <div className="character-generating-art" aria-hidden="true">
-                <span className="character-generating-frame" />
-                <span className="character-generating-dots"><i /><i /><i /></span>
+                <span className="character-generating-frame"><i /></span>
               </div>
               <strong>캐릭터를 그리고 있어요</strong>
-              <p>완성된 일러스트가 여기에 표시됩니다.</p>
+              <p>{prompt.trim()}</p>
             </div>
           ) : character && <CharacterPreview key={generation} character={character} />}
         </section>
