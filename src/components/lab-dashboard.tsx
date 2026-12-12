@@ -398,6 +398,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
           <a href="#roadmap">Roadmap</a>
           <a href="#stack">Stack</a>
           <a href="#approach">Approach</a>
+          <Link href="/hobbies">취미</Link>
           <Link href="/api-docs">API docs <span aria-hidden="true">↗</span></Link>
         </nav>
         <a className="top-status github-link" href="https://github.com/leeseungje" target="_blank" rel="noreferrer"><i /> GITHUB <span aria-hidden="true">↗</span></a>

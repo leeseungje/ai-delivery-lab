@@ -1,0 +1,74 @@
+.hobbies-page { min-height: 100vh; background: #f5f1e8; color: #252527; }
+.hobbies-page .topbar { background: #f5f1e8; }
+.hobbies-nav { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+.hobbies-nav a[aria-current="page"] { padding: 7px 12px; border-radius: 99px; background: #e8e1d4; font-weight: 700; }
+.hobbies-content { padding-block: clamp(36px, 7vw, 82px); }
+.hobbies-intro h1 { margin: 0; font: 400 clamp(38px, 6.5vw, 76px) / 1.05 "Jua", "Noto Sans KR", sans-serif; letter-spacing: -.045em; }
+.hobbies-intro p { margin: 12px 0 25px; color: #554f4b; font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.hobby-explorer button { min-height: 40px; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; }
+.hobby-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
+.hobby-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.hobby-options button, .hobby-surprise { border: 1px solid #c5bbad; background: #fbf8f0; color: #38312e; }
+.hobby-options button[aria-pressed="true"] { border-color: #343031; background: #343031; color: #fff8ea; }
+.hobby-surprise:hover { background: #ede4d5; }
+.hobby-scene {
+  --scene-bg: #3d2725;
+  --scene-accent: #ffd2a8;
+  display: grid;
+  grid-template-columns: .86fr 1.14fr;
+  min-height: 350px;
+  overflow: hidden;
+  border-radius: 19px;
+  background: var(--scene-bg);
+  color: #fff7f0;
+}
+.hobby-scene[data-hobby="movie"] { --scene-bg: #302540; --scene-accent: #f5c1d1; }
+.hobby-scene[data-hobby="music"] { --scene-bg: #142e33; --scene-accent: #b8ead6; }
+.hobby-scene[data-hobby="drive"] { --scene-bg: #282c47; --scene-accent: #ffd0ad; }
+.hobby-scene[data-variant="1"] { --art-glow: #8d7799; }
+.hobby-scene[data-variant="2"] { --art-glow: #657d6a; }
+.hobby-scene-copy { z-index: 1; align-self: center; min-width: 0; padding: clamp(22px, 5vw, 54px); }
+.hobby-scene-label { color: var(--scene-accent); font-size: 13px; font-weight: 700; }
+.hobby-scene h2 { margin: 7px 0; font: 400 clamp(33px, 4.7vw, 56px) / 1.1 "Jua", "Noto Sans KR", sans-serif; letter-spacing: -.03em; }
+.hobby-scene p { margin: 0 0 16px; font-size: 14px; line-height: 1.65; word-break: keep-all; }
+.hobby-scene .hobby-scene-next { border: 1px solid var(--scene-accent); background: var(--scene-accent); color: #2b2526; }
+.hobby-art { min-height: 220px; display: grid; position: relative; place-items: center; overflow: hidden; isolation: isolate; }
+.hobby-art::before { position: absolute; z-index: -1; inset: 0; content: ""; background: radial-gradient(ellipse at center, var(--art-glow, #ffffff25), transparent 72%); }
+.hobby-shape { position: relative; display: grid; place-items: center; width: min(73%, 345px); height: 68%; }
+.hobby-shape i { position: absolute; display: block; }
+
+[data-hobby="exercise"] .hobby-shape { border: 3px solid #ffd0a8; border-radius: 38% / 52%; background: #a95d4d; transform: rotate(-18deg); }
+[data-hobby="exercise"] .hobby-shape i { inset: 11%; border: 2px solid #ffe3c5; border-radius: 38% / 55%; }
+[data-hobby="exercise"] .hobby-shape i:nth-child(2) { inset: 23%; }
+[data-hobby="exercise"] .hobby-shape i:nth-child(3) { inset: 35%; background: #6b5442; }
+[data-hobby="exercise"][data-variant="1"] .hobby-shape { background: #8b617a; }
+[data-hobby="exercise"][data-variant="2"] .hobby-shape { background: #5d7966; }
+[data-hobby="movie"] .hobby-shape { height: auto; aspect-ratio: 1.65; border: 8px solid #191423; border-radius: 12px; background: radial-gradient(ellipse at 28% 20%, #ffe2ba, #bd7997 56%, #4c3976); box-shadow: 0 16px 45px #130e26aa; }
+[data-hobby="movie"] .hobby-shape i { bottom: 0; inset-inline: 0; height: 43%; background: #342d54; clip-path: polygon(0 100%,0 80%,20% 28%,37% 76%,63% 0,83% 66%,100% 27%,100% 100%); }
+[data-hobby="movie"] .hobby-shape i:nth-child(2) { opacity: .65; height: 33%; transform: scaleX(-1); background: #1a132d; }
+[data-hobby="movie"] .hobby-shape i:nth-child(3) { inset: 15% 15% auto auto; width: 13%; height: auto; aspect-ratio: 1; border-radius: 50%; background: #ffeaba; clip-path: none; }
+[data-hobby="movie"][data-variant="1"] .hobby-shape { background: radial-gradient(ellipse at 28% 20%, #ffe9b5, #e29d87 56%, #805775); }
+[data-hobby="movie"][data-variant="2"] .hobby-shape { background: radial-gradient(ellipse at 28% 20%, #c3e5ff, #576aa4 56%, #312a62); }
+[data-hobby="music"] .hobby-shape { width: min(62%, 235px); height: auto; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, #172a2c 0 4px, #354548 5px, #192d30 7px); box-shadow: 0 12px 32px #081a22; }
+[data-hobby="music"] .hobby-shape i { inset: 31%; border-radius: 50%; background: #b8ead6; }
+[data-hobby="music"] .hobby-shape i:nth-child(2) { inset: 47%; background: #182f30; }
+[data-hobby="music"] .hobby-shape i:nth-child(3) { inset: 32%; background: conic-gradient(transparent 0deg 16deg, #fff5d7 17deg 62deg, transparent 63deg); }
+[data-hobby="music"][data-variant="1"] .hobby-shape i:first-child { background: #efafc2; }
+[data-hobby="music"][data-variant="2"] .hobby-shape i:first-child { background: #f1cf90; }
+[data-hobby="drive"] .hobby-art { background: linear-gradient(#373956, #bf7a8c 76%, #472d4a 76%); }
+[data-hobby="drive"] .hobby-shape { width: 100%; height: 100%; }
+[data-hobby="drive"] .hobby-shape i { left: 58%; bottom: 24%; width: 24%; aspect-ratio: 1; border-radius: 50%; background: #ffc6a2; box-shadow: 0 0 38px #ffd5a788; }
+[data-hobby="drive"] .hobby-shape i:nth-child(2) { inset: 69% 0 0; width: auto; height: auto; border-radius: 0; background: #281f34; clip-path: polygon(0 100%,35% 4%,50% 4%,100% 100%); }
+[data-hobby="drive"] .hobby-shape i:nth-child(3) { inset: 72% 29% 0 44%; width: auto; height: auto; border-radius: 0; background: #ffdbb3; clip-path: polygon(0 0, 5% 0, 100% 100%, 89% 100%); }
+[data-hobby="drive"][data-variant="1"] .hobby-art { background: linear-gradient(#1e2747, #665684 76%, #27233a 76%); }
+[data-hobby="drive"][data-variant="2"] .hobby-art { background: linear-gradient(#355d65, #8dbb98 76%, #305343 76%); }
+@media (prefers-reduced-motion: no-preference) {
+  .hobby-art { animation: hobby-art-enter .4s ease-out both; }
+  @keyframes hobby-art-enter { from { opacity: .45; translate: 8px 0; } to { opacity: 1; translate: 0 0; } }
+  [data-hobby="music"] .hobby-shape { animation: hobby-record-turn 12s linear infinite; }
+  @keyframes hobby-record-turn { to { rotate: 360deg; } }
+}
+@media (max-width: 700px) {
+  .hobby-scene { grid-template-columns: 1fr; }
+  .hobby-art { min-height: 210px; }
+}

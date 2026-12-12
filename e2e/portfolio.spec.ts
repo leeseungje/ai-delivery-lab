@@ -1,5 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+test("the hobby tab changes scenes and can pick a different hobby", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "취미", exact: true }).click();
+  await expect(page).toHaveURL(/\/hobbies\/?$/);
+  const scene = page.locator(".hobby-scene");
+  for (const [label, id] of [["영화", "movie"], ["음악 감상", "music"], ["드라이브", "drive"], ["운동", "exercise"]]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await expect(scene).toHaveAttribute("data-hobby", id);
+  }
+  const firstTitle = await scene.getByRole("heading").innerText();
+  await page.getByRole("button", { name: "다른 운동 분위기" }).click();
+  await expect(scene.getByRole("heading")).not.toHaveText(firstTitle);
+  await page.getByRole("button", { name: "랜덤으로 골라보기" }).click();
+  await expect(scene).not.toHaveAttribute("data-hobby", "exercise");
+});
+
 test("the roaming character speaks by section, falls asleep and celebrates the ending", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();
