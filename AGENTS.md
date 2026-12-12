@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Portfolio workflow
+
+- Use pnpm and check lint, TypeScript, Playwright, and the relevant build before publishing.
+- The Vercel build supports server routes. GitHub Pages exports the static portfolio. Update `scripts/build-github-pages.mjs` when adding a server-only route.
+- Keep Groq text requests and Cloudflare image requests separate. Store tokens in server environment variables and activate image generation only for a verified Workers Free account.
+- Use recordings from the actual public or local projects. Keep private material out of the clips and verify pointer, keyboard, touch, and reduced-motion behavior.
+- See [portfolio-delivery](skills/portfolio-delivery/SKILL.md) for the portfolio verification and release workflow.

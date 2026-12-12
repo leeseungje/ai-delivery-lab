@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
-import { customizeResultSchema, defaultAppearance } from "@/lib/portfolio-appearance";
+import { customizeResultSchema, defaultAppearance, interpretAppearance } from "@/lib/portfolio-appearance";
 import type { PortfolioAppearance } from "@/lib/portfolio-appearance";
 
 const examples = [
@@ -23,7 +23,7 @@ type Animal = keyof typeof animals;
 
 const appearanceExamples = [
   { label: "블랙 테마", prompt: "포트폴리오 전체를 블랙 계열로 바꿔줘." },
-  { label: "라벤더 배경", prompt: "라벤더 배경과 보라색 강조색으로 바꿔줘." },
+  { label: "라벤더 + 남색 글자", prompt: "배경은 라벤더로, 글자색은 남색으로 하고 제목은 가운데로, 여백은 넓게 해줘." },
   { label: "하늘색 + 제목", prompt: '하늘색 테마로 바꾸고 제목은 "복잡한 문제를, 쓰기 쉬운 화면으로."로 해줘.' },
   { label: "움직임 줄이기", prompt: "프로필 움직임을 줄여줘." },
 ];
@@ -47,7 +47,7 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function applyWithModel(value: string) {
+  async function applyWithModel(value: string, local: Partial<PortfolioAppearance>) {
     setBusy(true);
     setStatus("프롬프트를 읽고 화면 설정을 만드는 중입니다.");
     try {
@@ -58,18 +58,21 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
-        setStatus(typeof body?.error === "string" ? body.error : "AI 서버가 요청을 처리하지 못했습니다.");
-        return;
+        throw new Error(typeof body?.error === "string" ? body.error : "AI 서버가 요청을 처리하지 못했습니다.");
       }
       const result = customizeResultSchema.safeParse(body);
       if (!result.success) {
-        setStatus("AI 응답을 화면에 적용하지 못했습니다. 페이지를 새로고침하고 다시 시도해 주세요.");
-        return;
+        throw new Error("AI 응답을 화면에 적용하지 못했습니다.");
       }
-      onAppearanceChange(result.data.changes);
+      onAppearanceChange({ ...result.data.changes, ...local });
       setStatus(result.data.message);
-    } catch {
-      setStatus("AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } catch (error) {
+      if (Object.keys(local).length) {
+        onAppearanceChange(local);
+        setStatus("AI 연결에 문제가 있어 브라우저가 해석한 설정을 적용했습니다.");
+      } else {
+        setStatus(error instanceof Error ? error.message : "AI 서버에 연결하지 못했습니다.");
+      }
     } finally {
       setBusy(false);
     }
@@ -82,25 +85,16 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
       setStatus("포트폴리오 전체에 블랙 테마를 적용했습니다.");
       return;
     }
+    const changes = interpretAppearance(value);
     if (aiEnabled) {
-      void applyWithModel(value);
+      void applyWithModel(value, changes);
       return;
     }
-    const titlePattern = /제목(?:은|을)?\s*["“]([^"”\r\n]{1,65})["”]/;
-    const headline = value.match(titlePattern)?.[1].trim() ?? "";
-    const style = value.replace(titlePattern, "");
-    const palette = /블랙|검정|검은색|차콜|다크|black|dark/i.test(style) ? "black"
-      : /라벤더|보라/.test(style) ? "lavender" : /하늘색|파란색/.test(style) ? "sky" : /민트/.test(style) ? "mint" : undefined;
-    const still = /움직임.{0,8}(줄|끄|없|멈)|정지/.test(style) ? true : /움직임.{0,8}(켜|재생)/.test(style) ? false : undefined;
-    if (!headline && still === undefined && !palette) {
-      setStatus("블랙·민트·라벤더·하늘색, 따옴표로 감싼 제목, 또는 ‘움직임 줄이기’를 적어 주세요.");
+    if (!Object.keys(changes).length) {
+      setStatus("예를 들어 ‘배경은 베이지, 글자색은 남색, 제목은 가운데로’라고 적어 주세요.");
       return;
     }
-    onAppearanceChange({
-      ...(palette && { palette }),
-      ...(headline && { headline }),
-      ...(still !== undefined && { still }),
-    });
+    onAppearanceChange(changes);
     setStatus("페이지에 적용했습니다.");
   }
 
@@ -109,9 +103,9 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
       <h3>프롬프트로 포트폴리오 꾸미기</h3>
       <p id="portfolio-prompt-hint">{aiEnabled
         ? "AI가 요청을 읽고 색상, 제목과 소개 문구, 글꼴, 첫 화면 배치, 여백, 프로필 움직임을 바꿉니다. 변경은 현재 미리보기에만 적용됩니다."
-        : "이 공개 데모는 색상 테마, 첫 화면 제목, 프로필 움직임을 브라우저에서 바꿀 수 있습니다."}</p>
+        : "배경, 글자색, 강조색, 제목과 소개 문구, 글꼴, 배치, 여백, 프로필 움직임을 조합해 보세요. 제목과 소개 문구는 따옴표로 감싸 주세요."}</p>
       <label htmlFor="portfolio-prompt">이 페이지를 어떻게 바꿀까요?</label>
-      <textarea id="portfolio-prompt" rows={3} maxLength={aiEnabled ? 800 : 250} value={prompt} aria-describedby="portfolio-prompt-hint" disabled={busy}
+      <textarea id="portfolio-prompt" rows={3} maxLength={800} value={prompt} aria-describedby="portfolio-prompt-hint" disabled={busy}
         onChange={(event) => { setPrompt(event.target.value); setStatus(""); }} required />
       <div className="character-lab-examples" aria-label="페이지 꾸미기 예시">
         {examples.map((example) => <button type="button" key={example.label} disabled={busy} onClick={() => {
@@ -192,12 +186,16 @@ function CharacterPreview({ character }: { character: NonNullable<ReturnType<typ
   );
 }
 
-export function CharacterPreviewLab(customizer: CustomizerProps) {
+export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps & { aiImages: boolean }) {
   const [prompt, setPrompt] = useState(examples[0].prompt);
   const [character, setCharacter] = useState(() => makeCharacter(examples[0].prompt));
   const [generation, setGeneration] = useState(0);
   const [error, setError] = useState("");
+  const [image, setImage] = useState("");
+  const [generating, setGenerating] = useState(false);
   const previewRef = useRef<HTMLElement>(null);
+
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -208,35 +206,71 @@ export function CharacterPreviewLab(customizer: CustomizerProps) {
 
   function generate(value: string) {
     const next = makeCharacter(value);
-    setError(next ? "" : "고릴라, 로봇, 고양이, 펭귄 중 만들고 싶은 캐릭터를 적어 주세요.");
+    setError(next ? "" : "브라우저 예시는 고릴라, 로봇, 고양이, 펭귄을 지원합니다. 다른 캐릭터는 AI 이미지 생성을 이용해 주세요.");
     if (!next) return;
+    setImage("");
     setCharacter(next);
     setGeneration((current) => current + 1);
+  }
+
+  async function generateImage() {
+    if (!prompt.trim() || generating) return;
+    setGenerating(true);
+    setError("");
+    try {
+      const response = await fetch("/api/character-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setError(typeof body?.error === "string" ? body.error : "이미지를 생성하지 못했습니다.");
+        return;
+      }
+      if (response.headers.get("Content-Type") !== "image/jpeg") throw new Error("Invalid image");
+      setImage(URL.createObjectURL(await response.blob()));
+      setGeneration((current) => current + 1);
+    } catch {
+      setError("이미지 생성 서버에 연결하지 못했습니다.");
+    } finally {
+      setGenerating(false);
+    }
   }
 
   return (
     <section className="lab-section wrap" id="lab" aria-labelledby="character-lab-title">
       <div className="section-heading">
         <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2 id="character-lab-title">프롬프트로 캐릭터 만들기</h2></div>
-        <p>예시를 골라 외형과 움직임을 살펴보세요. 브라우저에서 지원하는 캐릭터와 동작을 조합하는 데모입니다.</p>
+        <p>브라우저 예시로 움직임을 살펴보거나 AI로 원하는 캐릭터의 정지 일러스트를 만들어 보세요.</p>
       </div>
       <div className="character-lab-grid">
         <form className="character-lab-prompt" onSubmit={(event) => { event.preventDefault(); generate(prompt); }}>
           <label htmlFor="character-prompt">어떤 캐릭터를 만들까요?</label>
-          <textarea id="character-prompt" rows={5} maxLength={600} value={prompt} aria-describedby="character-prompt-hint"
+          <textarea id="character-prompt" rows={5} maxLength={600} value={prompt} aria-describedby="character-prompt-hint" disabled={generating}
             onChange={(event) => { setPrompt(event.target.value); setError(""); }} required />
-          <p id="character-prompt-hint">고릴라·로봇·고양이·펭귄을 지원합니다. 포인터나 클릭 반응을 적으면 캐릭터를 직접 움직여 볼 수 있어요.</p>
+          <p id="character-prompt-hint">{aiImages
+            ? "예를 들어 ‘노란 장화를 신은 닭’을 입력해 보세요. AI 이미지 생성에 입력 문구를 Cloudflare로 전송합니다."
+            : "AI 이미지 생성은 서버 연결을 기다리고 있습니다. 고릴라·로봇·고양이·펭귄의 브라우저 예시를 체험할 수 있습니다."}</p>
           <div className="character-lab-examples" aria-label="예시 프롬프트">
-            {examples.map((example) => <button type="button" key={example.label} onClick={() => {
+            {examples.map((example) => <button type="button" key={example.label} disabled={generating} onClick={() => {
               setPrompt(example.prompt);
               generate(example.prompt);
             }}>{example.label}</button>)}
           </div>
-          <button className="button button-primary" type="submit">캐릭터 만들기 <span aria-hidden="true">→</span></button>
+          <div className="portfolio-customizer-actions">
+            <button className="button button-primary" type="button" disabled={!aiImages || generating} onClick={() => void generateImage()}>{generating ? "이미지 생성 중…" : "AI 이미지 생성"}</button>
+            <button className="button button-quiet" type="submit" disabled={generating}>브라우저 캐릭터 만들기</button>
+          </div>
+          {generating && <p role="status">AI가 일러스트를 만드는 중입니다.</p>}
           {error && <p className="character-lab-error" role="alert">{error}</p>}
         </form>
         <section className="character-lab-preview" ref={previewRef} aria-label="캐릭터 미리보기">
-          {character && <CharacterPreview key={generation} character={character} />}
+          {image ? <figure className="character-card">
+            {/* eslint-disable-next-line @next/next/no-img-element -- The result is a temporary browser blob. */}
+            <img className="generated-character" src={image} alt="프롬프트로 생성한 캐릭터 일러스트" />
+            <figcaption role="status">AI 생성 일러스트</figcaption>
+          </figure> : character && <CharacterPreview key={generation} character={character} />}
         </section>
       </div>
       <PortfolioCustomizer {...customizer} />

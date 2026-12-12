@@ -20,6 +20,7 @@ import {
 } from "simple-icons";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { CharacterPreviewLab } from "./character-preview-lab";
+import { SelectedWork } from "./selected-work";
 import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
@@ -97,7 +98,7 @@ function getAccentStyles(accent: string): CSSProperties | undefined {
   return { "--portfolio-accent": accent, "--portfolio-accent-text": luminance >= .179 ? "#000" : "#fff" } as CSSProperties;
 }
 
-export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) {
+export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: boolean; aiImages: boolean }) {
   const [project, setProject] = useState<CreateRunInput["project"]>(defaultProject);
   const [request, setRequest] = useState(sampleProjects[defaultProject].request);
   const [result, setResult] = useState<RunResponse | null>(null);
@@ -300,7 +301,10 @@ export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) 
   return (
     <main id="portfolio-home" data-portfolio-palette={appearance.palette} data-portfolio-font={appearance.font}
       data-portfolio-layout={appearance.layout} data-portfolio-density={appearance.density}
-      data-portrait-still={appearance.still || undefined} style={getAccentStyles(appearance.accent)}>
+      data-portrait-still={appearance.still || undefined} data-custom-text={Boolean(appearance.textColor) || undefined} style={{
+        ...getAccentStyles(appearance.accent),
+        "--portfolio-text": appearance.textColor || undefined,
+      } as CSSProperties}>
       <header className="topbar">
         <Link className="brand" href="/" aria-label="AI Delivery Lab 홈">
           <span className="brand-mark">SL</span>
@@ -412,17 +416,9 @@ export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) 
         <p className="stack-brand-note">각 로고는 해당 기술을 식별하기 위한 용도로 표시했습니다.</p>
       </section>
 
-      <section className="work-section wrap" id="projects">
-        <div className="section-heading"><div><p className="eyebrow"><span>04</span> SELECTED WORK</p><h2>직접 만든 것과,<br />직접 설계한 흐름</h2></div><p>개인 프로젝트와 안전한 샌드박스 데모입니다.<br />각 작업의 목적과 기술 선택을 저장소에서 확인할 수 있습니다.</p></div>
-        <div className="work-grid">
-          <a className="work-card work-card-featured" href="https://github.com/leeseungje/ai-delivery-lab" target="_blank" rel="noreferrer"><span className="work-meta">01 / AI DELIVERY SYSTEM</span><h3>AI Delivery Lab</h3><p>개발 요청을 분석하고, 작업 계획을 리뷰한 뒤 검증 항목을 정하는 흐름을 보여주는 데모입니다.</p><div className="work-tags"><span>Next.js</span><span>OpenAPI</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
-          <a className="work-card" href="https://github.com/leeseungje/erp_system" target="_blank" rel="noreferrer"><span className="work-meta">02 / WORKFLOW AUTOMATION</span><h3>ERP Automation</h3><p>결재서 작성과 필수 항목 확인 흐름을 가상 데이터로 경험하는 업무 자동화 데모.</p><div className="work-tags"><span>Next.js</span><span>Mock API</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
-          <a className="work-card" href="https://github.com/leeseungje/dokkaebi-poker" target="_blank" rel="noreferrer"><span className="work-meta">03 / GAME SYSTEMS</span><h3>Dokkaebi Poker</h3><p>게임 규칙과 화면을 분리하고, 점수 계산과 효과 조합을 테스트 가능한 구조로 구현.</p><div className="work-tags"><span>TypeScript</span><span>Vite</span><span>Vitest</span></div><span className="work-arrow">↗</span></a>
-        </div>
-        <p className="privacy-note"><span>PUBLIC BY DESIGN</span> 회사 내부 코드·프롬프트·계정 정보·업무 데이터는 공개하지 않습니다.</p>
-      </section>
+      <SelectedWork />
 
-      <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} onAppearanceChange={(changes) => {
+      <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} onAppearanceChange={(changes) => {
         setAppearance((current) => ({ ...current, ...changes }));
       }} />
       {!isStaticPortfolio && <section className="lab-section wrap" id="delivery-review">

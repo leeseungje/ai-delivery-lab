@@ -51,3 +51,72 @@ test("Swagger page exposes the OpenAPI contract", async ({ page }) => {
   expect(body.openapi).toBe("3.0.3");
   expect(body.paths["/api/runs"].post).toBeDefined();
 });
+
+test("Korean requests combine independent appearance settings and reset rendered styles", async ({ page }) => {
+  await page.goto("/");
+  const main = page.locator("#portfolio-home");
+  const headline = page.locator(".hero h1");
+  const prompt = page.getByLabel("이 페이지를 어떻게 바꿀까요?");
+  const apply = page.getByRole("button", { name: "페이지에 적용" });
+  const initialColor = await headline.evaluate((element) => getComputedStyle(element).color);
+  const initialBackground = await main.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+  await prompt.fill('배경은 라벤더, 글자색은 남색, 강조색은 #127067로 하고 제목은 "화면을 만드는 사람"으로, 가운데 배치와 세리프 글꼴, 여백은 넓게, 프로필 움직임은 줄여줘.');
+  await apply.click();
+  await expect(main).toHaveCSS("background-color", "rgb(245, 240, 250)");
+  await expect(main).toHaveAttribute("data-portfolio-font", "serif");
+  await expect(main).toHaveAttribute("data-portfolio-layout", "centered");
+  await expect(main).toHaveAttribute("data-portfolio-density", "spacious");
+  await expect(main).toHaveAttribute("data-portrait-still", "true");
+  await expect(headline).toHaveText("화면을 만드는 사람");
+  await expect(headline).toHaveCSS("color", "rgb(25, 52, 82)");
+  await expect(page.locator(".hero .button-primary")).toHaveCSS("background-color", "rgb(18, 112, 103)");
+
+  await prompt.fill("글씨색만 #512b75로 바꿔줘.");
+  await apply.click();
+  await expect(headline).toHaveCSS("color", "rgb(81, 43, 117)");
+  await expect(main).toHaveCSS("background-color", "rgb(245, 240, 250)");
+
+  await page.getByRole("button", { name: "원래대로" }).click();
+  await expect(main).toHaveAttribute("data-portfolio-palette", "mint");
+  await expect(main).toHaveCSS("background-color", initialBackground);
+  await expect(main).toHaveAttribute("data-portfolio-layout", "split");
+  await expect(main).toHaveAttribute("data-portfolio-font", "jua");
+  await expect(main).toHaveAttribute("data-portfolio-density", "normal");
+  await expect(main).not.toHaveAttribute("data-portrait-still", "true");
+  await expect(headline).toHaveText(/복잡한 화면을 정리하고/);
+  await expect(headline).toHaveCSS("color", initialColor);
+});
+
+test("project recordings load with pointer, keyboard and touch selection", async ({ page, browser }) => {
+  await page.goto("/");
+  const projects = page.locator("#projects");
+  const video = projects.locator("video");
+  await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).videoWidth)).toBeGreaterThan(0);
+  await projects.getByRole("link", { name: /ERP Automation/ }).hover();
+  await expect(video).toHaveAttribute("src", /erp\.webm$/);
+  await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).currentTime)).toBeGreaterThan(0);
+  await projects.getByRole("link", { name: /Dokkaebi Poker/ }).focus();
+  await expect(video).toHaveAttribute("src", /poker\.webm$/);
+  await expect.poll(() => video.evaluate((element) => (element as HTMLVideoElement).videoWidth)).toBeGreaterThan(0);
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce" });
+  try {
+    const touch = await mobile.newPage();
+    await touch.goto("/");
+    await touch.getByRole("button", { name: "ERP Automation 영상 보기" }).tap();
+    const mobileVideo = touch.locator("#work-preview video");
+    await expect(mobileVideo).toHaveAttribute("src", /erp\.webm$/);
+    await expect(mobileVideo).not.toHaveAttribute("autoplay", "");
+    await expect(mobileVideo).toBeInViewport();
+  } finally {
+    await mobile.close();
+  }
+});
+
+test("image route validates new subjects and reports missing credentials", async ({ request }) => {
+  const invalid = await request.post("/api/character-image", { data: { prompt: " " } });
+  expect(invalid.status()).toBe(400);
+  const chicken = await request.post("/api/character-image", { data: { prompt: "노란 장화를 신은 닭" } });
+  expect(chicken.status()).toBe(503);
+});

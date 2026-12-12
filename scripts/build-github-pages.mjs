@@ -1,8 +1,10 @@
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 
 const disabledRoutes = [
+  resolve("src/app/api/character-image/route.ts"),
   resolve("src/app/api/customize/route.ts"),
   resolve("src/app/api/runs/route.ts"),
   resolve("src/app/api/openapi/route.ts"),
@@ -28,10 +30,8 @@ try {
     writeFileSync(path, source.replace(getHandler, `export const dynamic = "force-static";\n\n${getHandler}`));
   }
 
-  const isWindows = process.platform === "win32";
-  const command = isWindows ? process.env.ComSpec ?? "cmd.exe" : "pnpm";
-  const args = isWindows ? ["/d", "/s", "/c", "pnpm exec next build"] : ["exec", "next", "build"];
-  const result = spawnSync(command, args, {
+  const next = createRequire(import.meta.url).resolve("next/dist/bin/next");
+  const result = spawnSync(process.execPath, [next, "build"], {
     env: {
       ...process.env,
       GITHUB_PAGES: "true",
