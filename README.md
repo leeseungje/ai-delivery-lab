@@ -14,9 +14,8 @@ AI가 만든 결과를 그대로 반영하지 않고, 요구 분석·작업 계�
 | [AI 캐릭터 만들기](https://ai-delivery-lab.vercel.app/#lab) | “노란 장화를 신은 닭을 만들어줘”를 입력하고 **AI 이미지 생성** 선택 | 생성된 정지 일러스트가 미리보기에 표시됩니다. |
 | [AI Delivery Lab](https://ai-delivery-lab.vercel.app/#delivery-review) | **Search**를 선택하면 검색 결과가 비었을 때의 예시 요청이 채워집니다. 편집 후 **파이프라인 실행**을 누릅니다. | 연결된 모델이 한국어로 작업 계획과 독립 리뷰를 반환합니다. 검증 항목은 실행할 테스트의 계획입니다. |
 | [대표 작업](https://ai-delivery-lab.vercel.app/#projects) | 카드에 포인터를 올리거나 **영상 보기**를 선택 | 선택한 프로젝트의 실제 사용 화면을 영상으로 확인할 수 있습니다. |
-| [30초 프론트엔드 미션](https://ai-delivery-lab.vercel.app/#frontend-mission) | 두 예시 신청서를 저장하고 각각 다시 시도 | 한 화면은 실패 시 입력을 지우고, 다른 화면은 입력을 보존해 다시 저장할 수 있습니다. |
 
-프로필 캐릭터를 누르면 대표 작업 영상, 프론트엔드 미션, 캐릭터·꾸미기 데모로 이동할 수 있습니다.
+프로필 캐릭터를 누르면 대표 작업 영상과 캐릭터·꾸미기 데모로 이동할 수 있습니다.
 
 포트폴리오 꾸미기는 현재 화면의 미리보기에만 적용됩니다. **원래대로**를 누르면 기본 설정을 복원합니다.
 
@@ -90,7 +89,7 @@ To use the Groq Free tier instead, set `GROQ_API_KEY` in the same server environ
 
 ## AI 이미지 생성
 
-`POST /api/character-image`는 자유 입력을 Cloudflare Workers AI의 FLUX.1 schnell에 보내고 JPEG를 반환합니다. 예를 들어 ‘노란 장화를 신은 닭’을 입력할 수 있습니다. 기존 브라우저 캐릭터 예시는 별도로 제공됩니다.
+`POST /api/character-image`는 한국어 요청을 영어 이미지 설명으로 바꾼 후 Cloudflare Workers AI의 FLUX.1 schnell에 보내고 JPEG를 반환합니다. 단순한 병아리 요청은 동물의 특징을 직접 설명하고, 자세한 요청은 연결된 텍스트 모델로 해석합니다. 예를 들어 ‘노란 장화를 신은 닭’을 입력할 수 있습니다. 기존 브라우저 캐릭터 예시는 별도로 제공됩니다.
 
 Cloudflare 계정의 **Workers Free** 플랜을 확인한 뒤 Workers AI 대시보드의 **Use REST API**에서 토큰과 계정 ID를 받습니다. 토큰에는 Workers AI Read 및 Edit 권한이 필요합니다. 로컬 `.env.local` 또는 Vercel의 서버 환경 변수에 아래 값을 설정하고 다시 빌드합니다.
 
@@ -122,7 +121,7 @@ pnpm test:e2e
 pnpm build
 ```
 
-Playwright는 기본 리뷰 실행, 짧은 입력 거절, 스크롤 로드맵, Swagger 계약, 한국어 꾸미기와 복원, 영상의 포인터·키보드·터치 동작, 이미지 API의 입력 검증과 키 미설정 동작을 확인합니다. 신청서 미션의 실패와 재시도, 캐릭터 안내의 키보드 탐색도 포함합니다. 실제 외부 모델 연결은 배포 환경에서 따로 검증합니다.
+Playwright는 기본 리뷰 실행, 짧은 입력 거절, 스크롤 로드맵, Swagger 계약, 한국어 꾸미기와 복원, 영상의 포인터·키보드·터치 동작, 이미지 API의 입력 검증과 키 미설정 동작을 확인합니다. 캐릭터 안내의 키보드 탐색도 포함합니다. 실제 외부 모델 연결은 배포 환경에서 따로 검증합니다.
 
 ### 배포 후 확인
 

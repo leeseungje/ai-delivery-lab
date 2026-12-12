@@ -191,11 +191,11 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
   const [character, setCharacter] = useState(() => makeCharacter(examples[0].prompt));
   const [generation, setGeneration] = useState(0);
   const [error, setError] = useState("");
-  const [image, setImage] = useState("");
+  const [image, setImage] = useState<{ url: string; prompt: string } | null>(null);
   const [generating, setGenerating] = useState(false);
   const previewRef = useRef<HTMLElement>(null);
 
-  useEffect(() => () => { if (image) URL.revokeObjectURL(image); }, [image]);
+  useEffect(() => () => { if (image) URL.revokeObjectURL(image.url); }, [image]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -208,7 +208,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
     const next = makeCharacter(value);
     setError(next ? "" : "브라우저 예시는 고릴라, 로봇, 고양이, 펭귄을 지원합니다. 다른 캐릭터는 AI 이미지 생성을 이용해 주세요.");
     if (!next) return;
-    setImage("");
+    setImage(null);
     setCharacter(next);
     setGeneration((current) => current + 1);
   }
@@ -217,6 +217,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
     if (!prompt.trim() || generating) return;
     setGenerating(true);
     setError("");
+    setImage(null);
     try {
       const response = await fetch("/api/character-image", {
         method: "POST",
@@ -229,7 +230,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
         return;
       }
       if (response.headers.get("Content-Type") !== "image/jpeg") throw new Error("Invalid image");
-      setImage(URL.createObjectURL(await response.blob()));
+      setImage({ url: URL.createObjectURL(await response.blob()), prompt: prompt.trim() });
       setGeneration((current) => current + 1);
     } catch {
       setError("이미지 생성 서버에 연결하지 못했습니다.");
@@ -250,7 +251,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
           <textarea id="character-prompt" rows={5} maxLength={600} value={prompt} aria-describedby="character-prompt-hint" disabled={generating}
             onChange={(event) => { setPrompt(event.target.value); setError(""); }} required />
           <p id="character-prompt-hint">{aiImages
-            ? "예를 들어 ‘노란 장화를 신은 닭’을 입력해 보세요. AI 이미지 생성에 입력 문구를 Cloudflare로 전송합니다."
+            ? "예를 들어 ‘노란 장화를 신은 닭’을 입력해 보세요. 한국어 요청은 텍스트 모델이 영어 이미지 설명으로 바꾸고, Cloudflare가 그림을 생성합니다."
             : "AI 이미지 생성은 서버 연결을 기다리고 있습니다. 고릴라·로봇·고양이·펭귄의 브라우저 예시를 체험할 수 있습니다."}</p>
           <div className="character-lab-examples" aria-label="예시 프롬프트">
             {examples.map((example) => <button type="button" key={example.label} disabled={generating} onClick={() => {
@@ -268,9 +269,9 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
         <section className="character-lab-preview" ref={previewRef} aria-label="캐릭터 미리보기">
           {image ? <figure className="character-card">
             {/* eslint-disable-next-line @next/next/no-img-element -- The result is a temporary browser blob. */}
-            <img className="generated-character" src={image} alt="프롬프트로 생성한 캐릭터 일러스트" />
-            <figcaption role="status">AI 생성 일러스트</figcaption>
-          </figure> : character && <CharacterPreview key={generation} character={character} />}
+            <img className="generated-character" src={image.url} alt="프롬프트로 생성한 캐릭터 일러스트" />
+            <figcaption role="status"><strong>AI 생성 일러스트</strong><span className="generated-character-prompt">{image.prompt}</span></figcaption>
+          </figure> : generating ? <p>그림을 만드는 중입니다.</p> : character && <CharacterPreview key={generation} character={character} />}
         </section>
       </div>
       <PortfolioCustomizer {...customizer} />

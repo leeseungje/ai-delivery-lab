@@ -21,7 +21,6 @@ import {
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { CharacterPreviewLab } from "./character-preview-lab";
 import { SelectedWork } from "./selected-work";
-import { FrontendMission } from "./frontend-mission";
 import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
@@ -390,7 +389,6 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
             <nav className="portrait-guide" id="portrait-guide" ref={portraitGuideRef} aria-label="캐릭터 안내">
               <p>어디부터 볼까요?</p>
               <a href="#projects" onClick={() => setGuideOpen(false)}>대표 작업 영상</a>
-              <a href="#frontend-mission" onClick={() => setGuideOpen(false)}>30초 프론트엔드 미션</a>
               <a href="#lab" onClick={() => setGuideOpen(false)}>캐릭터·포트폴리오 꾸미기</a>
               {!isStaticPortfolio && <a href="#delivery-review" onClick={() => setGuideOpen(false)}>AI Delivery Lab</a>}
               <button type="button" aria-label="캐릭터 안내 닫기" onClick={() => {
@@ -462,7 +460,6 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
       </section>
 
       <SelectedWork />
-      <FrontendMission />
 
       <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} onAppearanceChange={(changes) => {
         setAppearance((current) => ({ ...current, ...changes }));

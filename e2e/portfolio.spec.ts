@@ -1,30 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("the save-failure mission compares input loss with a successful retry", async ({ page }) => {
-  await page.goto("/#frontend-mission");
-  const mission = page.getByRole("region", { name: "30초 프론트엔드 미션" });
-  const cleared = mission.getByRole("form", { name: "A 비용 신청서" });
-  const preserved = mission.getByRole("form", { name: "B 비용 신청서" });
-  const reason = "사내 행사 준비에 필요합니다.";
-
-  await cleared.getByLabel("신청 사유").fill(reason);
-  await preserved.getByLabel("신청 사유").fill(reason);
-  await cleared.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(cleared.getByLabel("신청 사유")).toHaveValue("");
-  await expect(cleared.getByRole("button", { name: "다시 저장" })).toBeDisabled();
-
-  await preserved.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(preserved.getByLabel("신청 사유")).toHaveValue(reason);
-  await expect(mission.getByText("같은 저장 오류라도", { exact: false })).toBeVisible();
-  await preserved.getByRole("button", { name: "다시 저장" }).click();
-  await expect(preserved.getByRole("status")).toHaveText("예시 신청서를 저장했어요.");
-
-  await mission.getByRole("button", { name: "처음부터 다시" }).click();
-  await expect(cleared.getByLabel("신청 사유")).toHaveValue(await preserved.getByLabel("신청 사유").inputValue());
-  await expect(preserved.getByRole("button", { name: "저장", exact: true })).toBeEnabled();
-});
-
-test("the portrait guide works with reduced motion and links to the mission", async ({ page }) => {
+test("the portrait guide works with reduced motion and links to selected work", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const portrait = page.getByRole("button", { name: "캐릭터의 포트폴리오 안내" });
@@ -39,8 +15,8 @@ test("the portrait guide works with reduced motion and links to the mission", as
   await expect(portrait).toBeFocused();
 
   await portrait.press("Space");
-  await guide.getByRole("link", { name: "30초 프론트엔드 미션" }).click();
-  await expect(page).toHaveURL(/#frontend-mission$/);
+  await guide.getByRole("link", { name: "대표 작업 영상" }).click();
+  await expect(page).toHaveURL(/#projects$/);
   await expect(guide).toBeHidden();
   await expect(portrait).toBeInViewport();
 });
