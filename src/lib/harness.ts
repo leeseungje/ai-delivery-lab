@@ -1,18 +1,19 @@
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { makeDemoRun } from "@/lib/demo-run";
 
-type ModelPlan = {
-  analysis: string;
-  plan: string[];
-  testPlan: string[];
-  summary: string;
-};
+const modelPlanSchema = z.object({
+  analysis: z.string(),
+  plan: z.array(z.string()),
+  testPlan: z.array(z.string()),
+  summary: z.string(),
+}).strict();
 
-type ModelReview = {
-  verdict: "ready" | "revise";
-  findings: string[];
-};
+const modelReviewSchema = z.object({
+  verdict: z.enum(["ready", "revise"]),
+  findings: z.array(z.string()),
+}).strict();
 
 const stageTitles = ["요구사항 분석", "작업 계획", "독립 리뷰", "검증 계획", "결과 정리"] as const;
 
@@ -26,7 +27,12 @@ export class ModelRequestError extends Error {
   }
 }
 
-export async function requestModel<T>(system: string, prompt: string, maxCompletionTokens?: number): Promise<T> {
+export async function requestModel<T>(
+  system: string,
+  prompt: string,
+  maxCompletionTokens?: number,
+  schema?: { name: string; definition: z.ZodType },
+): Promise<T> {
   const groqKey = process.env.GROQ_API_KEY;
   const apiKey = groqKey || process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("AI 모델의 API 키가 설정되지 않았습니다.");
@@ -43,9 +49,11 @@ export async function requestModel<T>(system: string, prompt: string, maxComplet
     body: JSON.stringify({
       model,
       temperature: 0.2,
-      response_format: { type: "json_object" },
+      response_format: groqKey && schema
+        ? { type: "json_schema", json_schema: { name: schema.name, schema: z.toJSONSchema(schema.definition, { target: "draft-7" }), strict: true } }
+        : { type: "json_object" },
       ...(groqKey
-        ? { reasoning_effort: "low", include_reasoning: false, max_completion_tokens: 1200 }
+        ? { reasoning_effort: "low", include_reasoning: false, max_completion_tokens: Math.max(1200, maxCompletionTokens ?? 0) }
         : maxCompletionTokens && { max_completion_tokens: maxCompletionTokens }),
       messages: [
         { role: "system", content: system },
@@ -69,33 +77,30 @@ export async function requestModel<T>(system: string, prompt: string, maxComplet
   return JSON.parse(content) as T;
 }
 
-function asStringList(items: unknown, fallback: string[]): string[] {
-  return Array.isArray(items)
-    ? items.filter((item): item is string => typeof item === "string").slice(0, 5)
-    : fallback;
-}
+const includesKorean = (value: string) => /[가-힣]/.test(value);
 
 export async function runHarness(input: CreateRunInput): Promise<RunResponse> {
   if (!hasModelCredentials()) return makeDemoRun(input);
 
-  const rawPlan = await requestModel<Partial<ModelPlan>>(
-      "당신은 요구사항 분석가입니다. 코드를 수정하거나 실행하지 말고 JSON으로 analysis(string), plan(string[]), testPlan(string[]), summary(string)를 반환하세요. 요청을 수용 조건과 위험 중심으로 정리하고 모호한 점을 표시하세요.",
-      JSON.stringify({ project: input.project, request: input.request }),
-  );
-  const plan = {
-    analysis: typeof rawPlan.analysis === "string" ? rawPlan.analysis : "요구사항 분석 결과를 받지 못했습니다.",
-    plan: asStringList(rawPlan.plan, []),
-    testPlan: asStringList(rawPlan.testPlan, []),
-    summary: typeof rawPlan.summary === "string" ? rawPlan.summary : "작업 계획을 검토하세요.",
-  };
-  const rawReview = await requestModel<Partial<ModelReview>>(
-      "당신은 구현 담당자와 분리된 독립 리뷰어입니다. 코드를 수정하지 말고 제공된 요청과 계획만 검토하세요. JSON으로 verdict(ready 또는 revise), findings(string[])를 반환하세요. 빠진 수용 조건, 예외 흐름, 검증 공백을 우선 찾으세요.",
-      JSON.stringify({ request: input.request, plan }),
-  );
-  const review: ModelReview = {
-    verdict: rawReview.verdict === "ready" ? "ready" : "revise",
-    findings: asStringList(rawReview.findings, ["리뷰 결과를 사람이 확인해야 합니다."]),
-  };
+  const plan = modelPlanSchema.parse(await requestModel(
+    "당신은 한국어 UI 개발 요청을 검토하는 분석가입니다. JSON 키 analysis, plan, testPlan, summary를 모두 채우세요. 모든 문장은 자연스러운 한국어로 쓰세요. analysis는 요구사항과 수용 조건을 두 문장으로, plan은 구체적인 구현 단계 2~4개로, testPlan은 실행할 행동과 기대 결과가 있는 테스트 2~4개로, summary는 이번 요청의 핵심 검증 기준을 한 문장으로 작성하세요. 실패나 예외가 요청에 있으면 검증 항목에 포함하세요. 코드를 실행하거나 테스트를 실행했다고 주장하지 마세요.",
+    JSON.stringify({ project: input.project, request: input.request }),
+    2000,
+    { name: "delivery_plan", definition: modelPlanSchema },
+  ));
+  if (plan.plan.length < 2 || plan.testPlan.length < 2 || ![plan.analysis, plan.summary, ...plan.plan, ...plan.testPlan].every(includesKorean)) {
+    throw new Error("한국어 작업 계획과 검증 항목을 충분히 받지 못했습니다. 다시 실행해 주세요.");
+  }
+
+  const review = modelReviewSchema.parse(await requestModel(
+    "당신은 작업 계획을 독립적으로 검토하는 리뷰어입니다. JSON으로 verdict(ready 또는 revise)와 findings(string[])를 반환하세요. 모든 검토 문장은 한국어로 쓰세요. 요청에서 빠진 수용 조건, 예외 흐름, 테스트 공백을 구체적으로 1~4개 적으세요. 수정할 점이 없다면 ready로 답하고 확인한 사항을 한 문장 적어 주세요. 테스트나 배포를 했다고 주장하지 마세요.",
+    JSON.stringify({ request: input.request, plan }),
+    1500,
+    { name: "delivery_review", definition: modelReviewSchema },
+  ));
+  if (!review.findings.length || !review.findings.every(includesKorean)) {
+    throw new Error("한국어 리뷰 항목을 받지 못했습니다. 다시 실행해 주세요.");
+  }
 
   const reviewStatus = review.verdict === "ready" ? "complete" : "needs-attention";
   return {

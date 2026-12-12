@@ -414,7 +414,9 @@ export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) 
       {!isStaticPortfolio && <section className="lab-section wrap" id="delivery-review">
         <div className="section-heading">
           <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
-          <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요. 기본 모드는 API 키 없이 실행되는 데모입니다.</p>
+          <p>{aiCustomization
+            ? "개발 요청을 입력하면 연결된 AI가 작업 계획, 독립 리뷰, 테스트 항목을 한국어로 작성합니다."
+            : "가상의 요청을 넣고 단계별 분석·리뷰 예시를 확인해 보세요."}</p>
         </div>
 
         <div className="console-grid">
@@ -465,7 +467,7 @@ export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) 
 
         {result && <section className="run-report" aria-label="파이프라인 실행 결과">
           <div className="report-heading"><div><p className="eyebrow"><span>RUN {result.id.slice(0, 8).toUpperCase()}</span></p><h3>검토 기록</h3></div><time>{new Date(result.createdAt).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}</time></div>
-          <div className="report-stages">{result.stages.map((stage) => <article className="report-stage" key={stage.id}><div className="report-stage-head"><span>{stage.title}</span><b className={`tag-${stage.status}`}>{stage.status === "not-run" ? "미실행" : stage.status === "needs-attention" ? "확인 필요" : "완료"}</b></div><p>{stage.detail}</p>{stage.items.length > 0 && <ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}</div>
+          <div className="report-stages">{result.stages.map((stage) => <article className="report-stage" key={stage.id}><div className="report-stage-head"><span>{stage.title}</span><b className={`tag-${stage.status}`}>{stage.status === "not-run" ? "계획 작성" : stage.status === "needs-attention" ? "확인 필요" : "완료"}</b></div><p>{stage.detail}</p>{stage.items.length > 0 && <ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}</div>
         </section>}
       </section>}
 
