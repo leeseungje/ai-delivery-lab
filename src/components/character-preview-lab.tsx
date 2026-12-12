@@ -1,0 +1,188 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
+
+const examples = [
+  { label: "고릴라 일러스트", prompt: "귀여운 아기 고릴라를 플랫 일러스트로 그려줘. 둥근 얼굴, 큰 눈, 검은 털, 연분홍 얼굴, 민트색 원형 배경. 순하고 졸린 표정." },
+  { label: "인터랙티브 고릴라", prompt: "둥근 얼굴의 아기 고릴라를 인터랙티브 캐릭터로 만들어줘. 평소에 좌우로 흔들리고 눈을 깜빡여. 포인터를 따라 기울고 클릭하면 점프, 회전, 손 흔들기가 번갈아 나와. 입과 눈썹은 그대로 유지." },
+  { label: "개발자 로봇", prompt: "작은 노트북을 든 둥근 로봇을 만들어줘. 남색과 민트색 플랫 일러스트로, 평소에는 떠다니다가 마우스를 올리면 눈이 커지고 클릭하면 코드 기호가 터져." },
+  { label: "표정 고양이", prompt: "파스텔 색의 졸린 고양이를 그려줘. 마우스를 올리면 놀라고 클릭하면 웃는 얼굴이 돼." },
+  { label: "아기 펭귄", prompt: "아기 펭귄을 만들어줘. 둥근 남색 몸통, 흰 배, 노란 부리, 투명한 배경. 평소 흔들리고 깜빡이며, 포인터 쪽으로 기울고 클릭하면 뛰었다가 착지하며 흔들려." },
+];
+
+const animals = {
+  gorilla: { label: "아기 고릴라", match: /고릴라/, reaction: "점프 · 회전 · 손 흔들기" },
+  robot: { label: "개발자 로봇", match: /로봇/, reaction: "눈 크게 뜨기 · 코드 기호" },
+  cat: { label: "표정 고양이", match: /고양이/, reaction: "놀란 표정 · 웃는 표정" },
+  penguin: { label: "아기 펭귄", match: /펭귄/, reaction: "포인터 따라보기 · 점프 착지" },
+};
+type Animal = keyof typeof animals;
+
+export type PortfolioAppearance = { palette: "mint" | "lavender" | "sky"; headline: string; still: boolean };
+
+export const defaultAppearance: PortfolioAppearance = { palette: "mint", headline: "", still: false };
+const appearanceExamples = [
+  { label: "라벤더 배경", prompt: "라벤더 배경과 보라색 강조색으로 바꿔줘." },
+  { label: "하늘색 + 제목", prompt: '하늘색 테마로 바꾸고 제목은 "복잡한 문제를, 쓰기 쉬운 화면으로."로 해줘.' },
+  { label: "움직임 줄이기", prompt: "프로필 움직임을 줄여줘." },
+];
+
+function PortfolioCustomizer({ onApply }: { onApply: (appearance: Partial<PortfolioAppearance>) => void }) {
+  const [prompt, setPrompt] = useState(appearanceExamples[0].prompt);
+  const [status, setStatus] = useState("");
+
+  function apply(value: string) {
+    const titlePattern = /제목(?:은|을)?\s*["“]([^"”\r\n]{1,65})["”]/;
+    const headline = value.match(titlePattern)?.[1].trim() ?? "";
+    const style = value.replace(titlePattern, "");
+    const palette = /라벤더|보라/.test(style) ? "lavender" : /하늘색|파란색/.test(style) ? "sky" : /민트/.test(style) ? "mint" : undefined;
+    const still = /움직임.{0,8}(줄|끄|없|멈)|정지/.test(style) ? true : /움직임.{0,8}(켜|재생)/.test(style) ? false : undefined;
+    if (!headline && still === undefined && !palette) {
+      setStatus("민트·라벤더·하늘색, 따옴표로 감싼 제목, 또는 ‘움직임 줄이기’를 적어 주세요.");
+      return;
+    }
+    onApply({
+      ...(palette && { palette }),
+      ...(headline && { headline }),
+      ...(still !== undefined && { still }),
+    });
+    setStatus("페이지에 적용했습니다.");
+  }
+
+  return (
+    <form className="character-lab-prompt portfolio-customizer" onSubmit={(event) => { event.preventDefault(); apply(prompt); }}>
+      <h3>프롬프트로 포트폴리오 꾸미기</h3>
+      <label htmlFor="portfolio-prompt">이 페이지를 어떻게 바꿀까요?</label>
+      <textarea id="portfolio-prompt" rows={3} maxLength={250} value={prompt}
+        onChange={(event) => { setPrompt(event.target.value); setStatus(""); }} required />
+      <div className="character-lab-examples" aria-label="페이지 꾸미기 예시">
+        {appearanceExamples.map((example) => <button type="button" key={example.label} onClick={() => {
+          setPrompt(example.prompt);
+          apply(example.prompt);
+        }}>{example.label}</button>)}
+      </div>
+      <div className="portfolio-customizer-actions">
+        <button className="button button-primary" type="submit">페이지에 적용</button>
+        <button className="button button-quiet" type="button" onClick={() => {
+          onApply(defaultAppearance);
+          setStatus("기본 디자인으로 돌아왔습니다.");
+        }}>원래대로</button>
+        <a href="#portfolio-home">첫 화면 보기 ↑</a>
+      </div>
+      <p role="status">{status}</p>
+    </form>
+  );
+}
+
+function makeCharacter(prompt: string) {
+  const animal = (Object.keys(animals) as Animal[]).find((key) => animals[key].match.test(prompt));
+  if (!animal) return null;
+  const interactive = /인터랙티브|포인터|마우스|클릭|모션/.test(prompt);
+  return { animal, interactive, transparent: /투명/.test(prompt) };
+}
+
+function CharacterPreview({ character }: { character: NonNullable<ReturnType<typeof makeCharacter>> }) {
+  const { animal, interactive, transparent } = character;
+  const [reaction, setReaction] = useState("");
+  const reactionIndex = useRef(0);
+
+  useEffect(() => {
+    if (!reaction) return;
+    const timer = window.setTimeout(() => setReaction(""), 700);
+    return () => window.clearTimeout(timer);
+  }, [reaction]);
+
+  function follow(event: PointerEvent<HTMLButtonElement>) {
+    if (event.pointerType !== "mouse" || (animal !== "gorilla" && animal !== "penguin")) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--character-tilt", `${((event.clientX - rect.left) / rect.width - .5) * 18}deg`);
+  }
+
+  function react() {
+    const moves = animal === "gorilla" ? ["jump", "spin", "wave"] : [{ robot: "burst", cat: "smile", penguin: "hop" }[animal]];
+    setReaction(moves[reactionIndex.current % moves.length]);
+    reactionIndex.current += 1;
+  }
+
+  const figure = (
+    <span className="character-follow" aria-hidden="true">
+      <span className="character-illustration" data-reaction={reaction || undefined} onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setReaction("");
+      }}>
+        <span className="character-body" />
+        <span className="character-hand" />
+        <span className="character-head">
+          <span className="character-ear" /><span className="character-ear" />
+          <span className="character-face"><i /><i /><b /></span>
+        </span>
+        {animal === "robot" && <span className="character-laptop">&lt;/&gt;</span>}
+        {reaction === "burst" && <span className="character-code">{"{ }   </>   *"}</span>}
+      </span>
+    </span>
+  );
+
+  return (
+    <figure className="character-card" data-animal={animal} data-transparent={transparent} data-interactive={interactive}>
+      <div className="character-stage">
+        {interactive ? <button className="character-stage-button" type="button" aria-label={`${animals[animal].label} 반응 보기`}
+          onPointerMove={follow} onPointerLeave={(event) => event.currentTarget.style.removeProperty("--character-tilt")} onClick={react}>
+          {figure}
+        </button> : figure}
+      </div>
+      <figcaption role="status"><strong>{animals[animal].label}</strong><span>{interactive ? animals[animal].reaction : "정지 일러스트"}</span></figcaption>
+    </figure>
+  );
+}
+
+export function CharacterPreviewLab({ onAppearanceChange }: { onAppearanceChange: (appearance: Partial<PortfolioAppearance>) => void }) {
+  const [prompt, setPrompt] = useState(examples[0].prompt);
+  const [character, setCharacter] = useState(() => makeCharacter(examples[0].prompt));
+  const [generation, setGeneration] = useState(0);
+  const [error, setError] = useState("");
+  const previewRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+    if (generation && preview && preview.getBoundingClientRect().top > window.innerHeight - 140) {
+      preview.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }, [generation]);
+
+  function generate(value: string) {
+    const next = makeCharacter(value);
+    setError(next ? "" : "고릴라, 로봇, 고양이, 펭귄 중 만들고 싶은 캐릭터를 적어 주세요.");
+    if (!next) return;
+    setCharacter(next);
+    setGeneration((current) => current + 1);
+  }
+
+  return (
+    <section className="lab-section wrap" id="lab" aria-labelledby="character-lab-title">
+      <div className="section-heading">
+        <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2 id="character-lab-title">프롬프트로 캐릭터 만들기</h2></div>
+        <p>예시를 골라 외형과 움직임을 살펴보세요. 브라우저에서 지원하는 캐릭터와 동작을 조합하는 데모입니다.</p>
+      </div>
+      <div className="character-lab-grid">
+        <form className="character-lab-prompt" onSubmit={(event) => { event.preventDefault(); generate(prompt); }}>
+          <label htmlFor="character-prompt">어떤 캐릭터를 만들까요?</label>
+          <textarea id="character-prompt" rows={5} maxLength={600} value={prompt} aria-describedby="character-prompt-hint"
+            onChange={(event) => { setPrompt(event.target.value); setError(""); }} required />
+          <p id="character-prompt-hint">고릴라·로봇·고양이·펭귄을 지원합니다. 포인터나 클릭 반응을 적으면 캐릭터를 직접 움직여 볼 수 있어요.</p>
+          <div className="character-lab-examples" aria-label="예시 프롬프트">
+            {examples.map((example) => <button type="button" key={example.label} onClick={() => {
+              setPrompt(example.prompt);
+              generate(example.prompt);
+            }}>{example.label}</button>)}
+          </div>
+          <button className="button button-primary" type="submit">캐릭터 만들기 <span aria-hidden="true">→</span></button>
+          {error && <p className="character-lab-error" role="alert">{error}</p>}
+        </form>
+        <section className="character-lab-preview" ref={previewRef} aria-label="캐릭터 미리보기">
+          {character && <CharacterPreview key={generation} character={character} />}
+        </section>
+      </div>
+      <PortfolioCustomizer onApply={onAppearanceChange} />
+    </section>
+  );
+}

@@ -18,7 +18,8 @@ import {
   siZod,
 } from "simple-icons";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
-import { makeDemoRun } from "@/lib/demo-run";
+import { CharacterPreviewLab, defaultAppearance } from "./character-preview-lab";
+import type { PortfolioAppearance } from "./character-preview-lab";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
 
@@ -53,7 +54,7 @@ const stageOrder = [
 
 const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
 const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const usesBrowserSample = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+const isStaticPortfolio = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
 
 const portraitReactions: { frames: Keyframe[]; duration: number }[] = [
   { frames: [{ transform: "none" }, { transform: "scale(1.07, .91)", offset: .18 }, { transform: "translateY(-27px) scale(.97, 1.04)", offset: .48 }, { transform: "none" }], duration: 580 },
@@ -80,6 +81,8 @@ export function LabDashboard() {
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
+  const [appearance, setAppearance] = useState<PortfolioAppearance | null>(null);
+  const portraitMotionEnabled = showPortraitVideo && !appearance?.still;
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
   const portraitStageRef = useRef<HTMLDivElement>(null);
   const portraitFollowRef = useRef<HTMLDivElement>(null);
@@ -135,7 +138,7 @@ export function LabDashboard() {
   }, []);
 
   useEffect(() => {
-    if (!showPortraitVideo) return;
+    if (!portraitMotionEnabled) return;
     const stage = portraitStageRef.current;
     if (!stage) return;
     const target = stage;
@@ -169,11 +172,11 @@ export function LabDashboard() {
       resetPortraitPointer();
       portraitReaction.animation?.cancel();
     };
-  }, [showPortraitVideo]);
+  }, [portraitMotionEnabled]);
 
   function reactToPortraitClick() {
     const frame = portraitFrameRef.current;
-    if (!frame || !showPortraitVideo) return;
+    if (!frame || !portraitMotionEnabled) return;
     const state = portraitReactionRef.current;
     const reaction = portraitReactions[state.index];
     state.index = (state.index + 1) % portraitReactions.length;
@@ -209,11 +212,6 @@ export function LabDashboard() {
     setError("");
     setResult(null);
     try {
-      if (usesBrowserSample) {
-        setResult(makeDemoRun({ project, request }));
-        return;
-      }
-
       const response = await fetch("/api/runs", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -244,7 +242,7 @@ export function LabDashboard() {
   const resultById = new Map(result?.stages.map((stage) => [stage.id, stage]));
 
   return (
-    <main>
+    <main id="portfolio-home" data-portfolio-palette={appearance?.palette} data-portrait-still={appearance?.still || undefined}>
       <header className="topbar">
         <Link className="brand" href="/" aria-label="AI Delivery Lab 홈">
           <span className="brand-mark">SL</span>
@@ -263,11 +261,11 @@ export function LabDashboard() {
       <section className="hero wrap" id="about">
         <div className="hero-copy">
           <p className="eyebrow"><span>01</span> 17 YEARS IN FRONTEND</p>
-          <h1>복잡한 화면을 정리하고,<br /><em>개발 흐름을 설계합니다.</em></h1>
+          <h1>{appearance?.headline || <>복잡한 화면을 정리하고,<br /><em>개발 흐름을 설계합니다.</em></>}</h1>
           <p className="hero-lead">안녕하세요, 이승제입니다. 오래된 서비스는 다음 구조로 옮기고, 반복되는 개발 과정은 자동화해 왔습니다. AI에 일을 맡길 때도 완료 기준과 검증은 직접 챙깁니다.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#projects">대표 작업 보기 <span aria-hidden="true">↓</span></a>
-            <a className="button button-quiet" href="#lab">개발 흐름 샘플 보기 <span aria-hidden="true">↓</span></a>
+            <a className="button button-quiet" href="#lab">{isStaticPortfolio ? "프롬프트 데모 보기" : "개발 흐름 샘플 보기"} <span aria-hidden="true">↓</span></a>
           </div>
           <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
@@ -278,7 +276,7 @@ export function LabDashboard() {
           <div className="portrait-follow" ref={portraitFollowRef}>
             <div className="portrait-frame" ref={portraitFrameRef}>
               <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
-              {showPortraitVideo && !portraitVideoFailed && (
+              {portraitMotionEnabled && !portraitVideoFailed && (
                 <video
                   className="portrait-video"
                   src={`${siteBasePath}/profile-motion.mp4`}
@@ -291,7 +289,7 @@ export function LabDashboard() {
                   onError={() => setPortraitVideoFailed(true)}
                 />
               )}
-              {showPortraitVideo && <button className="portrait-react" type="button" aria-label="프로필 캐릭터 움직이기" onClick={reactToPortraitClick} />}
+              {portraitMotionEnabled && <button className="portrait-react" type="button" aria-label="프로필 캐릭터 움직이기" onClick={reactToPortraitClick} />}
             </div>
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
@@ -366,12 +364,12 @@ export function LabDashboard() {
         <p className="privacy-note"><span>PUBLIC BY DESIGN</span> 회사 내부 코드·프롬프트·계정 정보·업무 데이터는 공개하지 않습니다.</p>
       </section>
 
-      <section className="lab-section wrap" id="lab">
+      {isStaticPortfolio ? <CharacterPreviewLab onAppearanceChange={(changes) => {
+        setAppearance((current) => ({ ...defaultAppearance, ...current, ...changes }));
+      }} /> : <section className="lab-section wrap" id="lab">
         <div className="section-heading">
           <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
-          <p>{usesBrowserSample
-            ? "개발 요청을 어떻게 검토하는지 보여주는 예시입니다. 공개 페이지에서는 AI 모델을 호출하지 않으며, 입력한 문장은 정해진 샘플 결과에 참고용으로 표시됩니다."
-            : "가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요. 기본 모드는 API 키 없이 실행되는 데모입니다."}</p>
+          <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요. 기본 모드는 API 키 없이 실행되는 데모입니다.</p>
         </div>
 
         <div className="console-grid">
@@ -388,7 +386,7 @@ export function LabDashboard() {
             <textarea id="request-input" aria-describedby="request-hint" value={request} onChange={(event) => setRequest(event.target.value)} maxLength={1200} />
             <div className="input-meta"><span id="request-hint">{request.trim().length < 12 ? "요구사항을 12자 이상 입력해 주세요" : "데모 입력은 저장되지 않습니다"}</span><span>{request.length}/1200</span></div>
             <button className="button button-run" onClick={runDemo} disabled={busy || request.trim().length < 12}>
-              {busy ? <><span className="spinner" /> 분석 중</> : <>{usesBrowserSample ? "샘플 결과 보기" : "파이프라인 실행"} <span aria-hidden="true">→</span></>}
+              {busy ? <><span className="spinner" /> 분석 중</> : <>파이프라인 실행 <span aria-hidden="true">→</span></>}
             </button>
             {error && <p className="error-message" role="alert">{error}</p>}
           </section>
@@ -415,8 +413,8 @@ export function LabDashboard() {
             {result ? <>
               <div className={`review-banner ${result.status}`}><span className="review-symbol">{result.status === "complete" ? "✓" : "!"}</span><div><strong>{result.status === "complete" ? "진행 준비" : "확인 후 진행"}</strong><small>{result.provider === "demo" ? "샘플 리뷰 결과" : "연결된 모델 결과"}</small></div></div>
               <ul className="finding-list">{result.stages.find((stage) => stage.id === "review")?.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              <p className="execution-note">{usesBrowserSample ? "미리 작성한 검토 예시입니다. 여기서는 코드 변경이나 테스트 실행이 이루어지지 않습니다." : result.executionNote}</p>
-            </> : <div className="empty-review"><span className="empty-orbit">◎</span><strong>아직 결과가 없습니다</strong><p>{usesBrowserSample ? "‘샘플 결과 보기’를 누르면 검토 예시가 표시됩니다." : "요청을 입력하고 파이프라인을 실행하세요."}</p></div>}
+              <p className="execution-note">{result.executionNote}</p>
+            </> : <div className="empty-review"><span className="empty-orbit">◎</span><strong>아직 결과가 없습니다</strong><p>요청을 입력하고 파이프라인을 실행하세요.</p></div>}
           </section>
         </div>
 
@@ -424,7 +422,7 @@ export function LabDashboard() {
           <div className="report-heading"><div><p className="eyebrow"><span>RUN {result.id.slice(0, 8).toUpperCase()}</span></p><h3>검토 기록</h3></div><time>{new Date(result.createdAt).toLocaleString("ko-KR", { dateStyle: "medium", timeStyle: "short" })}</time></div>
           <div className="report-stages">{result.stages.map((stage) => <article className="report-stage" key={stage.id}><div className="report-stage-head"><span>{stage.title}</span><b className={`tag-${stage.status}`}>{stage.status === "not-run" ? "미실행" : stage.status === "needs-attention" ? "확인 필요" : "완료"}</b></div><p>{stage.detail}</p>{stage.items.length > 0 && <ul>{stage.items.map((item) => <li key={item}>{item}</li>)}</ul>}</article>)}</div>
         </section>}
-      </section>
+      </section>}
 
       <section className="approach-section wrap" id="approach">
         <div className="section-heading">

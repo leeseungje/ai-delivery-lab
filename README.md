@@ -52,7 +52,7 @@ The default provider is deterministic and does not call an external model. For a
 
 ## GitHub Pages
 
-Build a static portfolio export with `pnpm build:pages`. The generated site is written to `out/` with the `/ai-delivery-lab` base path. GitHub Pages has no Next.js server runtime, so the interactive demo uses the deterministic sample in the browser and Swagger shows the API contract without an executable request button. The full `POST /api/runs` endpoint and optional LLM provider remain available when the project is run locally or on a server host.
+Build a static portfolio export with `pnpm build:pages`. The generated site is written to `out/` with the `/ai-delivery-lab` base path. The public demo previews a small set of interactive characters and lets visitors customize the portfolio palette, headline, and profile motion. These previews run in the browser without a model call and do not publish changes. Swagger displays the API contract. Run the project locally or on a Next.js server to use the review workflow, `POST /api/runs`, and its optional LLM provider.
 
 ## Validate
 
