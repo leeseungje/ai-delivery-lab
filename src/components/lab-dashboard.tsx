@@ -21,6 +21,7 @@ import {
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { CharacterPreviewLab } from "./character-preview-lab";
 import { SelectedWork } from "./selected-work";
+import { FrontendMission } from "./frontend-mission";
 import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
@@ -113,6 +114,9 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
   const portraitStageRef = useRef<HTMLDivElement>(null);
   const portraitFollowRef = useRef<HTMLDivElement>(null);
   const portraitFrameRef = useRef<HTMLDivElement>(null);
+  const portraitGuideRef = useRef<HTMLElement>(null);
+  const portraitButtonRef = useRef<HTMLButtonElement>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const portraitReactionRef = useRef({ index: 0, animation: null as Animation | null });
   const stackRef = useRef<HTMLDivElement>(null);
 
@@ -242,6 +246,29 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
   }
 
   useEffect(() => {
+    if (!guideOpen) return;
+
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node
+        && !portraitGuideRef.current?.contains(event.target)
+        && !portraitButtonRef.current?.contains(event.target)) setGuideOpen(false);
+    }
+
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setGuideOpen(false);
+      portraitButtonRef.current?.focus({ preventScroll: true });
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [guideOpen]);
+
+  useEffect(() => {
     const section = document.querySelector<HTMLElement>("#roadmap");
     const steps = section?.querySelectorAll<HTMLElement>("[data-roadmap-step]");
     if (!steps?.length || !("IntersectionObserver" in window)) return;
@@ -351,9 +378,27 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
                   onError={() => setPortraitVideoFailed(true)}
                 />
               )}
-              {portraitMotionEnabled && <button className="portrait-react" type="button" aria-label="프로필 캐릭터 움직이기" onClick={reactToPortraitClick} />}
+              <button ref={portraitButtonRef} className="portrait-react" type="button" aria-label="캐릭터의 포트폴리오 안내"
+                aria-expanded={guideOpen} aria-controls={guideOpen ? "portrait-guide" : undefined}
+                onClick={() => {
+                  setGuideOpen(!guideOpen);
+                  reactToPortraitClick();
+                }} />
             </div>
           </div></div>
+          {guideOpen && (
+            <nav className="portrait-guide" id="portrait-guide" ref={portraitGuideRef} aria-label="캐릭터 안내">
+              <p>어디부터 볼까요?</p>
+              <a href="#projects" onClick={() => setGuideOpen(false)}>대표 작업 영상</a>
+              <a href="#frontend-mission" onClick={() => setGuideOpen(false)}>30초 프론트엔드 미션</a>
+              <a href="#lab" onClick={() => setGuideOpen(false)}>캐릭터·포트폴리오 꾸미기</a>
+              {!isStaticPortfolio && <a href="#delivery-review" onClick={() => setGuideOpen(false)}>AI Delivery Lab</a>}
+              <button type="button" aria-label="캐릭터 안내 닫기" onClick={() => {
+                setGuideOpen(false);
+                portraitButtonRef.current?.focus({ preventScroll: true });
+              }}>×</button>
+            </nav>
+          )}
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
       </section>
@@ -417,6 +462,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
       </section>
 
       <SelectedWork />
+      <FrontendMission />
 
       <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} onAppearanceChange={(changes) => {
         setAppearance((current) => ({ ...current, ...changes }));
