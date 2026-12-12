@@ -153,7 +153,11 @@ export function LabDashboard() {
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
-          <div className="portrait-frame"><Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority /></div>
+          <div className="portrait-frame">
+            <div className="portrait-character">
+              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
+            </div>
+          </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
       </section>
