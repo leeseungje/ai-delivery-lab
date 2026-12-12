@@ -1,5 +1,21 @@
 import { expect, test } from "@playwright/test";
 
+test("the roaming character speaks by section, falls asleep and celebrates the ending", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/#projects");
+  const speech = page.locator(".portrait-guide-message");
+  await expect(speech).toHaveText("궁금한 작업을 고르면 영상으로 보여드릴게요.");
+  await page.clock.fastForward(12_100);
+  await expect(speech).toContainText("잠깐 졸고 있어요");
+  await page.getByRole("button", { name: "캐릭터의 포트폴리오 안내" }).click();
+  await expect(page.locator(".hero-art")).not.toHaveAttribute("data-guide-sleepy");
+  await page.getByRole("button", { name: "캐릭터 안내 닫기" }).click();
+  await page.locator("#approach").evaluate((section) => section.scrollIntoView({ block: "start", behavior: "instant" }));
+  await expect(speech).toContainText("끝까지 봐주셔서 고마워요");
+  await expect(page.locator(".portrait-guide-confetti i")).toHaveCount(6);
+});
+
 test("the portrait guide starts a tour at the chosen project and uses reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

@@ -72,6 +72,16 @@ const sampleProjects: Record<CreateRunInput["project"], { label: string; request
 };
 const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const isStaticPortfolio = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
+const guideMessages = {
+  roadmap: "기획부터 테스트까지, 제가 하는 일이에요.",
+  stack: "아이콘에 마우스를 올리면 어디에 쓰는지 볼 수 있어요.",
+  projects: "궁금한 작업을 고르면 영상으로 보여드릴게요.",
+  lab: "여기서 나만의 캐릭터를 만들고 가이드로 쓸 수 있어요.",
+  "delivery-review": "개발 요청을 넣으면 AI가 빠진 조건을 찾아줘요.",
+  approach: "끝까지 봐주셔서 고마워요! 🎉",
+} as const;
+type GuideSection = keyof typeof guideMessages;
+const guideSectionIds = Object.keys(guideMessages).reverse() as GuideSection[];
 
 const portraitReactions: { frames: Keyframe[]; duration: number }[] = [
   { frames: [{ transform: "none" }, { transform: "scale(1.07, .91)", offset: .18 }, { transform: "translateY(-27px) scale(.97, 1.04)", offset: .48 }, { transform: "none" }], duration: 580 },
@@ -117,6 +127,8 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
   const portraitGuideRef = useRef<HTMLElement>(null);
   const portraitButtonRef = useRef<HTMLButtonElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideImage, setGuideImage] = useState("");
+  const [guideStatus, setGuideStatus] = useState<{ section: GuideSection | null; sleepy: boolean }>({ section: null, sleepy: false });
   const [workTour, setWorkTour] = useState<WorkTour | null>(null);
   const portraitReactionRef = useRef({ index: 0, animation: null as Animation | null });
   const stackRef = useRef<HTMLDivElement>(null);
@@ -240,11 +252,54 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
     const frame = portraitFrameRef.current;
     if (!frame || !portraitMotionEnabled) return;
     const state = portraitReactionRef.current;
-    const reaction = portraitReactions[state.index];
+    const docked = portraitStageRef.current?.hasAttribute("data-portrait-docked");
+    const reaction = docked || guideImage ? portraitReactions[0] : portraitReactions[state.index];
     state.index = (state.index + 1) % portraitReactions.length;
     state.animation?.cancel();
     state.animation = frame.animate(reaction.frames, { duration: reaction.duration, easing: "ease-in-out" });
   }
+
+  useEffect(() => () => { if (guideImage) URL.revokeObjectURL(guideImage); }, [guideImage]);
+
+  useEffect(() => {
+    const button = portraitButtonRef.current;
+    const sections = guideSectionIds.map((id) => ({ id, element: document.getElementById(id) }));
+    let current: GuideSection | null = null;
+    let idleTimer: number | undefined;
+    let frame: number | undefined;
+
+    function wakeGuide() {
+      window.clearTimeout(idleTimer);
+      setGuideStatus({ section: current, sleepy: false });
+      if (current && current !== "approach") {
+        idleTimer = window.setTimeout(() => setGuideStatus({ section: current, sleepy: true }), 12_000);
+      }
+    }
+
+    function detectSection() {
+      frame = undefined;
+      const next = sections.find(({ element }) => element && element.getBoundingClientRect().top <= window.innerHeight * .55)?.id ?? null;
+      if (next === current) return;
+      current = next;
+      wakeGuide();
+    }
+
+    function scheduleSectionCheck() {
+      frame ??= window.requestAnimationFrame(detectSection);
+    }
+
+    detectSection();
+    window.addEventListener("scroll", scheduleSectionCheck, { passive: true });
+    window.addEventListener("resize", scheduleSectionCheck);
+    button?.addEventListener("click", wakeGuide);
+    return () => {
+      if (frame !== undefined) window.cancelAnimationFrame(frame);
+      window.clearTimeout(idleTimer);
+      window.removeEventListener("scroll", scheduleSectionCheck);
+      window.removeEventListener("resize", scheduleSectionCheck);
+      button?.removeEventListener("click", wakeGuide);
+    };
+  }, []);
 
   useEffect(() => {
     if (!guideOpen) return;
@@ -359,14 +414,16 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
           </div>
           <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
-        <div className="hero-art" ref={portraitStageRef} aria-label="GitHub 프로필 이미지와 경력">
+        <div className="hero-art" ref={portraitStageRef} aria-label="프로필 캐릭터와 경력"
+          data-guide-sleepy={guideStatus.sleepy || undefined}>
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
           <div className="portrait-flight"><div className="portrait-follow" ref={portraitFollowRef}>
             <div className="portrait-frame" ref={portraitFrameRef}>
-              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
-              {portraitMotionEnabled && !portraitVideoFailed && (
+              <Image src={guideImage || `${siteBasePath}/profile-avatar.png`} alt={guideImage ? "직접 만든 가이드 캐릭터" : "이승제 GitHub 프로필 이미지"}
+                width={240} height={240} unoptimized={Boolean(guideImage)} priority={!guideImage} />
+              {portraitMotionEnabled && !guideImage && !guideStatus.sleepy && !portraitVideoFailed && (
                 <video
                   className="portrait-video"
                   src={`${siteBasePath}/profile-motion.mp4`}
@@ -387,6 +444,15 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
                 }} />
             </div>
           </div></div>
+          {!guideOpen && guideStatus.section && (
+            <p className="portrait-guide-message" role="status" key={guideStatus.section}>
+              {guideStatus.sleepy ? "잠깐 졸고 있어요. 누르면 깨어나요!" : guideMessages[guideStatus.section]}
+            </p>
+          )}
+          {guideStatus.sleepy && <span className="portrait-guide-zzz" aria-hidden="true">Zzz</span>}
+          {guideStatus.section === "approach" && (
+            <span className="portrait-guide-confetti" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
+          )}
           {guideOpen && (
             <nav className="portrait-guide" id="portrait-guide" ref={portraitGuideRef} aria-label="캐릭터 안내">
               <p>어떤 작업부터 볼까요?</p>
@@ -468,7 +534,8 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
 
       <SelectedWork tour={workTour} onTourChange={setWorkTour} />
 
-      <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} onAppearanceChange={(changes) => {
+      <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} aiImages={aiImages} hasCustomGuide={Boolean(guideImage)}
+        onGuideImageChange={(image) => setGuideImage(image ? URL.createObjectURL(image) : "")} onAppearanceChange={(changes) => {
         setAppearance((current) => ({ ...current, ...changes }));
       }} />
       {!isStaticPortfolio && <section className="lab-section wrap" id="delivery-review">

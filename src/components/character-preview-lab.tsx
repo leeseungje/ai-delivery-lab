@@ -186,12 +186,16 @@ function CharacterPreview({ character }: { character: NonNullable<ReturnType<typ
   );
 }
 
-export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps & { aiImages: boolean }) {
+export function CharacterPreviewLab({ aiImages, onGuideImageChange, hasCustomGuide, ...customizer }: CustomizerProps & {
+  aiImages: boolean;
+  onGuideImageChange: (image: Blob | null) => void;
+  hasCustomGuide: boolean;
+}) {
   const [prompt, setPrompt] = useState(examples[0].prompt);
   const [character, setCharacter] = useState(() => makeCharacter(examples[0].prompt));
   const [generation, setGeneration] = useState(0);
   const [error, setError] = useState("");
-  const [image, setImage] = useState<{ url: string; prompt: string } | null>(null);
+  const [image, setImage] = useState<{ url: string; prompt: string; file: Blob } | null>(null);
   const [generating, setGenerating] = useState(false);
   const previewRef = useRef<HTMLElement>(null);
 
@@ -230,7 +234,8 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
         return;
       }
       if (response.headers.get("Content-Type") !== "image/jpeg") throw new Error("Invalid image");
-      setImage({ url: URL.createObjectURL(await response.blob()), prompt: prompt.trim() });
+      const file = await response.blob();
+      setImage({ url: URL.createObjectURL(file), prompt: prompt.trim(), file });
       setGeneration((current) => current + 1);
     } catch {
       setError("이미지 생성 서버에 연결하지 못했습니다.");
@@ -271,6 +276,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
             {/* eslint-disable-next-line @next/next/no-img-element -- The result is a temporary browser blob. */}
             <img className="generated-character" src={image.url} alt="프롬프트로 생성한 캐릭터 일러스트" />
             <figcaption role="status"><strong>AI 생성 일러스트</strong><span className="generated-character-prompt">{image.prompt}</span></figcaption>
+            <button className="button button-quiet character-use-guide" type="button" onClick={() => onGuideImageChange(image.file)}>이 캐릭터를 가이드로 쓰기</button>
           </figure> : generating ? (
             <div className="character-generating">
               <div className="character-generating-art" aria-hidden="true">
@@ -282,6 +288,7 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
           ) : character && <CharacterPreview key={generation} character={character} />}
         </section>
       </div>
+      {hasCustomGuide && <button className="button button-quiet character-use-guide" type="button" onClick={() => onGuideImageChange(null)}>기본 가이드로 돌아가기</button>}
       <PortfolioCustomizer {...customizer} />
     </section>
   );
