@@ -1,4 +1,4 @@
 :HL["/ai-delivery-lab/_next/static/chunks/31v_rlb6l807u.css","style"]
 :HL["/ai-delivery-lab/_next/static/chunks/2f2-3levxprt4.css","style"]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"Wjv3YUB9X1E7ahXCiWK5M","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"UQ-wbB6kPNrOSZR47HSg7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
