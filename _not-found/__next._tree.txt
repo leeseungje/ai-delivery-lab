@@ -2,4 +2,4 @@
 :HL["/ai-delivery-lab/_next/static/chunks/2f2-3levxprt4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"71l9Dsl5--dq15dHy0p5U","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"yVOfkNMv-uSpPPEo7zjeL","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
