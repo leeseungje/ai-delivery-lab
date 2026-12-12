@@ -53,7 +53,21 @@ const stageOrder = [
   { id: "report", icon: "05", title: "결과 기록", caption: "판단 근거를 남김" },
 ] as const;
 
-const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
+const defaultProject = "worklife";
+const sampleProjects: Record<CreateRunInput["project"], { label: string; request: string }> = {
+  portal: {
+    label: "Portal · 권한 설정 화면",
+    request: "관리자가 사용자 권한을 바꿀 수 있게 해 주세요. 권한이 없는 사용자는 수정 버튼을 사용할 수 없어야 하고, 저장에 실패하면 기존 권한을 유지하고 오류를 알려 주세요.",
+  },
+  worklife: {
+    label: "WorkLife · 복지 신청 흐름",
+    request: "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.",
+  },
+  search: {
+    label: "Search · 검색 결과 위젯",
+    request: "검색 결과가 없으면 안내 문구와 필터 초기화 버튼을 표시해 주세요. 필터를 초기화하면 검색어는 유지하고 결과를 다시 불러와 주세요.",
+  },
+};
 const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const isStaticPortfolio = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
 
@@ -84,8 +98,8 @@ function getAccentStyles(accent: string): CSSProperties | undefined {
 }
 
 export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) {
-  const [project, setProject] = useState<CreateRunInput["project"]>("worklife");
-  const [request, setRequest] = useState(sampleRequest);
+  const [project, setProject] = useState<CreateRunInput["project"]>(defaultProject);
+  const [request, setRequest] = useState(sampleProjects[defaultProject].request);
   const [result, setResult] = useState<RunResponse | null>(null);
   const reviewOutputRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
@@ -424,13 +438,17 @@ export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) 
             <div className="card-topline"><span className="mono-label">01 / REQUEST</span><span className="small-chip">INPUT</span></div>
             <h3 id="request-title">작업 요청</h3>
             <label className="field-label" htmlFor="project-select">샘플 프로젝트</label>
-            <select id="project-select" value={project} onChange={(event) => setProject(event.target.value as CreateRunInput["project"])}>
-              <option value="portal">Portal · 권한 설정 화면</option>
-              <option value="worklife">WorkLife · 복지 신청 흐름</option>
-              <option value="search">Search · 검색 결과 위젯</option>
+            <select id="project-select" value={project} disabled={busy} onChange={(event) => {
+              const selected = event.target.value as CreateRunInput["project"];
+              setProject(selected);
+              setRequest(sampleProjects[selected].request);
+              setResult(null);
+              setError("");
+            }}>
+              {Object.entries(sampleProjects).map(([id, sample]) => <option key={id} value={id}>{sample.label}</option>)}
             </select>
             <label className="field-label" htmlFor="request-input">요구사항</label>
-            <textarea id="request-input" aria-describedby="request-hint" value={request} onChange={(event) => setRequest(event.target.value)} maxLength={1200} />
+            <textarea id="request-input" aria-describedby="request-hint" value={request} onChange={(event) => setRequest(event.target.value)} maxLength={1200} disabled={busy} />
             <div className="input-meta"><span id="request-hint">{request.trim().length < 12 ? "요구사항을 12자 이상 입력해 주세요" : "데모 입력은 저장되지 않습니다"}</span><span>{request.length}/1200</span></div>
             <button className="button button-run" onClick={runDemo} disabled={busy || request.trim().length < 12}>
               {busy ? <><span className="spinner" /> 분석 중</> : <>파이프라인 실행 <span aria-hidden="true">→</span></>}
