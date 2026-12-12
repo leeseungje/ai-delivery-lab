@@ -257,20 +257,25 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   }
 
   .stack-groups[data-entered="true"] .stack-icon {
-    animation: stack-icon-hop .35s ease-out var(--stack-hop-delay, 0ms);
+    animation: stack-icon-hop 7s ease-out var(--stack-hop-delay, 0ms) infinite;
   }
 
-  /* Let the one-time animation finish without moving an icon being inspected. */
-  .stack-item:focus-visible .stack-icon { transform: none !important; }
+  .stack-item:focus-visible .stack-icon {
+    animation-play-state: paused;
+    transform: none !important;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .stack-item:hover .stack-icon { transform: none !important; }
+  .stack-item:hover .stack-icon {
+    animation-play-state: paused;
+    transform: none !important;
+  }
 }
 
 @keyframes stack-icon-hop {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  42% { transform: translateY(-6px) rotate(-7deg); }
+  0%, 5%, 100% { transform: translateY(0) rotate(0); }
+  2.1% { transform: translateY(-6px) rotate(-7deg); }
 }
 
 @media (hover: none), (pointer: coarse) {

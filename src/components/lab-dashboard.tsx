@@ -84,7 +84,7 @@ export function LabDashboard() {
         [icons[index], icons[randomIndex]] = [icons[randomIndex], icons[index]];
       }
       icons.forEach((icon, index) => {
-        icon.style.setProperty("--stack-hop-delay", `${index * 85}ms`);
+        icon.style.setProperty("--stack-hop-delay", `${index * 360}ms`);
       });
       stack.dataset.entered = "true";
       observer.disconnect();
