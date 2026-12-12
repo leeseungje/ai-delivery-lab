@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import type { SimpleIcon } from "simple-icons";
 import {
   siGithub,
@@ -18,8 +19,8 @@ import {
   siZod,
 } from "simple-icons";
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
-import { CharacterPreviewLab, defaultAppearance } from "./character-preview-lab";
-import type { PortfolioAppearance } from "./character-preview-lab";
+import { CharacterPreviewLab } from "./character-preview-lab";
+import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
 
@@ -72,7 +73,17 @@ const roadmapItems = [
   { id: "quality-ops", title: "품질 확인과 운영 개선", detail: "변경 범위에 맞춰 테스트하고 실제 운영 신호를 살펴, 발견한 문제를 수정과 재검증까지 이어갑니다.", tags: ["Playwright", "Grafana", "Lighthouse"] },
 ] as const;
 
-export function LabDashboard() {
+function getAccentStyles(accent: string): CSSProperties | undefined {
+  if (!accent) return;
+  const channels = [1, 3, 5].map((index) => {
+    const value = Number.parseInt(accent.slice(index, index + 2), 16) / 255;
+    return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
+  });
+  const luminance = channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+  return { "--portfolio-accent": accent, "--portfolio-accent-text": luminance >= .179 ? "#000" : "#fff" } as CSSProperties;
+}
+
+export function LabDashboard({ aiCustomization }: { aiCustomization: boolean }) {
   const [project, setProject] = useState<CreateRunInput["project"]>("worklife");
   const [request, setRequest] = useState(sampleRequest);
   const [result, setResult] = useState<RunResponse | null>(null);
@@ -81,8 +92,8 @@ export function LabDashboard() {
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
-  const [appearance, setAppearance] = useState<PortfolioAppearance | null>(null);
-  const portraitMotionEnabled = showPortraitVideo && !appearance?.still;
+  const [appearance, setAppearance] = useState(defaultAppearance);
+  const portraitMotionEnabled = showPortraitVideo && !appearance.still;
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
   const portraitStageRef = useRef<HTMLDivElement>(null);
   const portraitFollowRef = useRef<HTMLDivElement>(null);
@@ -134,7 +145,7 @@ export function LabDashboard() {
       if (!stage || !portrait) return;
       const bounds = stage.getBoundingClientRect();
       const start = 28;
-      const progress = motion.matches && !appearance?.still
+      const progress = motion.matches && !appearance.still
         ? Math.max(0, Math.min(1, (start - bounds.top) / (bounds.height * .72)))
         : Number(bounds.bottom <= 0);
       stage.toggleAttribute("data-portrait-docked", progress > 0);
@@ -166,7 +177,7 @@ export function LabDashboard() {
       window.removeEventListener("resize", schedulePortraitPosition);
       motion.removeEventListener("change", schedulePortraitPosition);
     };
-  }, [appearance?.still]);
+  }, [appearance.still]);
 
   useEffect(() => {
     if (!portraitMotionEnabled) return;
@@ -273,7 +284,9 @@ export function LabDashboard() {
   const resultById = new Map(result?.stages.map((stage) => [stage.id, stage]));
 
   return (
-    <main id="portfolio-home" data-portfolio-palette={appearance?.palette} data-portrait-still={appearance?.still || undefined}>
+    <main id="portfolio-home" data-portfolio-palette={appearance.palette} data-portfolio-font={appearance.font}
+      data-portfolio-layout={appearance.layout} data-portfolio-density={appearance.density}
+      data-portrait-still={appearance.still || undefined} style={getAccentStyles(appearance.accent)}>
       <header className="topbar">
         <Link className="brand" href="/" aria-label="AI Delivery Lab 홈">
           <span className="brand-mark">SL</span>
@@ -292,11 +305,11 @@ export function LabDashboard() {
       <section className="hero wrap" id="about">
         <div className="hero-copy">
           <p className="eyebrow"><span>01</span> 17 YEARS IN FRONTEND</p>
-          <h1>{appearance?.headline || <>복잡한 화면을 정리하고,<br /><em>개발 흐름을 설계합니다.</em></>}</h1>
-          <p className="hero-lead">안녕하세요, 이승제입니다. 오래된 서비스는 다음 구조로 옮기고, 반복되는 개발 과정은 자동화해 왔습니다. AI에 일을 맡길 때도 완료 기준과 검증은 직접 챙깁니다.</p>
+          <h1>{appearance.headline || <>{portfolioCopy.headlineStart}<br /><em>{portfolioCopy.headlineEnd}</em></>}</h1>
+          <p className="hero-lead">{appearance.intro || portfolioCopy.intro}</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#projects">대표 작업 보기 <span aria-hidden="true">↓</span></a>
-            <a className="button button-quiet" href="#lab">{isStaticPortfolio ? "프롬프트 데모 보기" : "개발 흐름 샘플 보기"} <span aria-hidden="true">↓</span></a>
+            <a className="button button-quiet" href="#lab">{aiCustomization ? "AI로 포트폴리오 꾸미기" : "프롬프트 데모 보기"} <span aria-hidden="true">↓</span></a>
           </div>
           <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
@@ -395,9 +408,10 @@ export function LabDashboard() {
         <p className="privacy-note"><span>PUBLIC BY DESIGN</span> 회사 내부 코드·프롬프트·계정 정보·업무 데이터는 공개하지 않습니다.</p>
       </section>
 
-      {isStaticPortfolio ? <CharacterPreviewLab onAppearanceChange={(changes) => {
-        setAppearance((current) => ({ ...defaultAppearance, ...current, ...changes }));
-      }} /> : <section className="lab-section wrap" id="lab">
+      <CharacterPreviewLab appearance={appearance} aiEnabled={aiCustomization} onAppearanceChange={(changes) => {
+        setAppearance((current) => ({ ...current, ...changes }));
+      }} />
+      {!isStaticPortfolio && <section className="lab-section wrap" id="delivery-review">
         <div className="section-heading">
           <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
           <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요. 기본 모드는 API 키 없이 실행되는 데모입니다.</p>

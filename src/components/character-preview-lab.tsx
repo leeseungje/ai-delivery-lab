@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { customizeResultSchema, defaultAppearance } from "@/lib/portfolio-appearance";
+import type { PortfolioAppearance } from "@/lib/portfolio-appearance";
 
 const examples = [
   { label: "고릴라 일러스트", prompt: "귀여운 아기 고릴라를 플랫 일러스트로 그려줘. 둥근 얼굴, 큰 눈, 검은 털, 연분홍 얼굴, 민트색 원형 배경. 순하고 졸린 표정." },
@@ -19,20 +21,59 @@ const animals = {
 };
 type Animal = keyof typeof animals;
 
-export type PortfolioAppearance = { palette: "mint" | "lavender" | "sky"; headline: string; still: boolean };
-
-export const defaultAppearance: PortfolioAppearance = { palette: "mint", headline: "", still: false };
 const appearanceExamples = [
   { label: "라벤더 배경", prompt: "라벤더 배경과 보라색 강조색으로 바꿔줘." },
   { label: "하늘색 + 제목", prompt: '하늘색 테마로 바꾸고 제목은 "복잡한 문제를, 쓰기 쉬운 화면으로."로 해줘.' },
   { label: "움직임 줄이기", prompt: "프로필 움직임을 줄여줘." },
 ];
+const modelExamples = [
+  { label: "차분한 밤", prompt: "첫 화면을 차분한 밤 분위기로 바꾸고, 강조색은 밝은 민트로 해줘. 제목은 조금 더 차분하고 짧게 다듬어줘." },
+  { label: "따뜻한 편집 디자인", prompt: "따뜻한 모래색 바탕에 잡지처럼 제목을 가운데 두고 세리프 글꼴을 써줘. 섹션 사이에 여유를 줘." },
+  { label: "간결한 소개", prompt: "첫 화면 소개를 서비스 이관과 UI 검증 경험이 드러나게 한 문장으로 바꿔줘. 제목은 현대적인 고딕체로 하고 여백은 줄여줘." },
+];
 
-function PortfolioCustomizer({ onApply }: { onApply: (appearance: Partial<PortfolioAppearance>) => void }) {
-  const [prompt, setPrompt] = useState(appearanceExamples[0].prompt);
+type CustomizerProps = {
+  appearance: PortfolioAppearance;
+  aiEnabled: boolean;
+  onAppearanceChange: (appearance: Partial<PortfolioAppearance>) => void;
+};
+
+function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: CustomizerProps) {
+  const examples = aiEnabled ? modelExamples : appearanceExamples;
+  const [prompt, setPrompt] = useState(examples[0].prompt);
   const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function applyWithModel(value: string) {
+    setBusy(true);
+    setStatus("프롬프트를 읽고 화면 설정을 만드는 중입니다.");
+    try {
+      const response = await fetch("/api/customize", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ prompt: value, appearance }),
+      });
+      const body = await response.json();
+      if (!response.ok) {
+        setStatus(typeof body.error === "string" ? body.error : "요청을 처리하지 못했습니다.");
+        return;
+      }
+      const result = customizeResultSchema.parse(body);
+      onAppearanceChange(result.changes);
+      setStatus(result.message);
+    } catch {
+      setStatus("AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   function apply(value: string) {
+    if (busy || !value.trim()) return;
+    if (aiEnabled) {
+      void applyWithModel(value);
+      return;
+    }
     const titlePattern = /제목(?:은|을)?\s*["“]([^"”\r\n]{1,65})["”]/;
     const headline = value.match(titlePattern)?.[1].trim() ?? "";
     const style = value.replace(titlePattern, "");
@@ -42,7 +83,7 @@ function PortfolioCustomizer({ onApply }: { onApply: (appearance: Partial<Portfo
       setStatus("민트·라벤더·하늘색, 따옴표로 감싼 제목, 또는 ‘움직임 줄이기’를 적어 주세요.");
       return;
     }
-    onApply({
+    onAppearanceChange({
       ...(palette && { palette }),
       ...(headline && { headline }),
       ...(still !== undefined && { still }),
@@ -53,20 +94,22 @@ function PortfolioCustomizer({ onApply }: { onApply: (appearance: Partial<Portfo
   return (
     <form className="character-lab-prompt portfolio-customizer" onSubmit={(event) => { event.preventDefault(); apply(prompt); }}>
       <h3>프롬프트로 포트폴리오 꾸미기</h3>
-      <p id="portfolio-prompt-hint">현재 데모는 색상 테마, 첫 화면 제목, 프로필 움직임을 바꿀 수 있습니다.</p>
+      <p id="portfolio-prompt-hint">{aiEnabled
+        ? "AI가 요청을 읽고 색상, 제목과 소개 문구, 글꼴, 첫 화면 배치, 여백, 프로필 움직임을 바꿉니다. 변경은 현재 미리보기에만 적용됩니다."
+        : "이 공개 데모는 색상 테마, 첫 화면 제목, 프로필 움직임을 브라우저에서 바꿀 수 있습니다."}</p>
       <label htmlFor="portfolio-prompt">이 페이지를 어떻게 바꿀까요?</label>
-      <textarea id="portfolio-prompt" rows={3} maxLength={250} value={prompt} aria-describedby="portfolio-prompt-hint"
+      <textarea id="portfolio-prompt" rows={3} maxLength={aiEnabled ? 800 : 250} value={prompt} aria-describedby="portfolio-prompt-hint" disabled={busy}
         onChange={(event) => { setPrompt(event.target.value); setStatus(""); }} required />
       <div className="character-lab-examples" aria-label="페이지 꾸미기 예시">
-        {appearanceExamples.map((example) => <button type="button" key={example.label} onClick={() => {
+        {examples.map((example) => <button type="button" key={example.label} disabled={busy} onClick={() => {
           setPrompt(example.prompt);
           apply(example.prompt);
         }}>{example.label}</button>)}
       </div>
       <div className="portfolio-customizer-actions">
-        <button className="button button-primary" type="submit">페이지에 적용</button>
-        <button className="button button-quiet" type="button" onClick={() => {
-          onApply(defaultAppearance);
+        <button className="button button-primary" type="submit" disabled={busy}>{busy ? "적용 중…" : "페이지에 적용"}</button>
+        <button className="button button-quiet" type="button" disabled={busy} onClick={() => {
+          onAppearanceChange(defaultAppearance);
           setStatus("기본 디자인으로 돌아왔습니다.");
         }}>원래대로</button>
         <a href="#portfolio-home">첫 화면 보기 ↑</a>
@@ -136,7 +179,7 @@ function CharacterPreview({ character }: { character: NonNullable<ReturnType<typ
   );
 }
 
-export function CharacterPreviewLab({ onAppearanceChange }: { onAppearanceChange: (appearance: Partial<PortfolioAppearance>) => void }) {
+export function CharacterPreviewLab(customizer: CustomizerProps) {
   const [prompt, setPrompt] = useState(examples[0].prompt);
   const [character, setCharacter] = useState(() => makeCharacter(examples[0].prompt));
   const [generation, setGeneration] = useState(0);
@@ -183,7 +226,7 @@ export function CharacterPreviewLab({ onAppearanceChange }: { onAppearanceChange
           {character && <CharacterPreview key={generation} character={character} />}
         </section>
       </div>
-      <PortfolioCustomizer onApply={onAppearanceChange} />
+      <PortfolioCustomizer {...customizer} />
     </section>
   );
 }

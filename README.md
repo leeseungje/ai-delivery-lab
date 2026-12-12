@@ -48,7 +48,13 @@ pnpm dev
 
 Open `http://localhost:3000`. Swagger UI is at `http://localhost:3000/api-docs`; the OpenAPI document is at `/api/openapi`.
 
-The default provider is deterministic and does not call an external model. For an optional OpenAI-compatible provider, copy `.env.example` to `.env.local` and set `LLM_API_KEY`, `LLM_BASE_URL`, and `LLM_MODEL`. In that mode, request text is sent to the configured provider to produce a plan and independent review. Keep the key server-side. Never add a real key to Git.
+To enable model calls locally, set `LLM_API_KEY` or `OPENAI_API_KEY` in an untracked `.env.local` and restart `pnpm dev`. The provider defaults to OpenAI. Set `LLM_BASE_URL` and `LLM_MODEL` to select an OpenAI-compatible endpoint and model. With no key configured, the review workflow uses a deterministic sample and the portfolio customizer uses its browser rules.
+
+## AI portfolio customization on Vercel
+
+Import the repository as a Next.js project and use the normal `pnpm build` command. Add `OPENAI_API_KEY` or `LLM_API_KEY` as a server environment variable for the deployment and redeploy. Use the Preview environment to test the integration before sharing a production URL.
+
+`POST /api/customize` receives a prompt and the current appearance, asks the configured model for a partial set of display settings, and validates that result with Zod. The browser applies the result to the current page. The route shares the configured model provider with `POST /api/runs`. Keep provider keys out of the browser and Git.
 
 ## GitHub Pages
 

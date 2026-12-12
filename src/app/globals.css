@@ -55,19 +55,35 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .hero-copy { position: relative; z-index: 2; }
 .eyebrow { color: #63756d; font: 10px var(--mono); letter-spacing: .12em; margin: 0 0 20px; }
 .eyebrow span { color: #17916d; margin-right: 11px; }
-.hero h1 { margin: 0; color: var(--ink); font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(42px, 5.5vw, 68px); line-height: 1.14; letter-spacing: -.035em; font-weight: 400; }
+.hero h1 { margin: 0; color: var(--ink); font-family: "Jua", "Noto Sans KR", sans-serif; font-size: clamp(42px, 5.5vw, 68px); line-height: 1.14; letter-spacing: -.035em; font-weight: 400; overflow-wrap: anywhere; }
 .hero h1 em { color: #34836a; font-style: normal; }
 [data-portfolio-palette="lavender"] { --paper: #f5f0fa; --line: #ded1e9; --deep: #412d59; --mint: #dbcbf1; background: var(--paper); }
 [data-portfolio-palette="sky"] { --paper: #edf5fb; --line: #cbdfea; --deep: #193c56; --mint: #c5e8f6; background: var(--paper); }
+[data-portfolio-palette="sand"] { --paper: #f8f1e6; --line: #e0d2bb; --deep: #593923; --mint: #ead5aa; background: var(--paper); }
+[data-portfolio-palette="rose"] { --paper: #fbefef; --line: #e5d0d5; --deep: #642d45; --mint: #f0c8d8; background: var(--paper); }
+[data-portfolio-palette="night"] { --paper: #eaf0f5; --line: #c4d1de; --deep: #233a50; --mint: #c0e5df; background: var(--paper); }
 [data-portfolio-palette="lavender"] .hero h1 em { color: #745099; }
 [data-portfolio-palette="sky"] .hero h1 em { color: #286487; }
+[data-portfolio-palette="sand"] .hero h1 em { color: #825531; }
+[data-portfolio-palette="rose"] .hero h1 em { color: #a04164; }
+[data-portfolio-palette="night"] .hero { --ink: #f4f8fa; --muted: #c7d4df; margin-top: 12px; padding-inline: clamp(14px, 3vw, 36px); border-radius: 20px; background: #16283c; }
+[data-portfolio-palette="night"] .hero :is(.hero-lead, .hero-footnote, .eyebrow, .button-quiet) { color: #c7d4df; }
+[data-portfolio-palette="night"] .hero .button-quiet:hover { color: #16283c; }
+[data-portfolio-palette="night"] .hero h1 em { color: #9be1d6; }
+[data-portfolio-font="sans"] .hero h1 { font-family: Inter, "Noto Sans KR", sans-serif; font-weight: 700; }
+[data-portfolio-font="serif"] .hero h1 { font-family: "Nanum Myeongjo", "Batang", "Noto Serif", Georgia, serif; font-weight: 600; }
+[data-portfolio-layout="centered"] .hero { grid-template-columns: 1fr; text-align: center; }
+[data-portfolio-layout="centered"] .hero-lead { margin-inline: auto; }
+[data-portfolio-layout="centered"] .hero :is(.hero-actions, .hero-footnote) { justify-content: center; }
+[data-portfolio-density="compact"] :is(.lab-section, .approach-section, .work-section, .roadmap-section, .stack-section) { padding-top: clamp(36px, 5vw, 62px); }
+[data-portfolio-density="spacious"] :is(.lab-section, .approach-section, .work-section, .roadmap-section, .stack-section) { padding-top: clamp(84px, 11vw, 150px); }
 [data-portrait-still] :is(.profile-stamp, .portrait-follow) { animation: none; transition: none; }
 .hero-lead { max-width: 510px; color: #64736c; font-size: 15px; line-height: 1.9; margin: 24px 0 25px; word-break: keep-all; }
 .hero-actions { display: flex; align-items: center; gap: 11px; }
 .button { min-height: 46px; padding: 0 17px; border: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 13px; font-size: 12px; font-weight: 650; transition: transform .2s, background .2s, box-shadow .2s; }
 .button:hover:not(:disabled) { transform: translateY(-2px); }
-.button-primary { background: var(--deep); color: white; box-shadow: 0 8px 18px rgba(16,39,32,.15); }
-.button-primary:hover { background: #1b4134; }
+.button-primary { background: var(--portfolio-accent, var(--deep)); color: var(--portfolio-accent-text, white); box-shadow: 0 8px 18px rgba(16,39,32,.15); }
+.button-primary:hover:not(:disabled) { filter: brightness(.88); }
 .button-quiet { color: #355b4e; border: 1px solid #cad6ce; background: transparent; }
 .button-quiet:hover { background: #eaf0e9; }
 .hero-footnote { display: flex; align-items: center; gap: 10px; color: #86928c; font: 10px var(--mono); margin-top: 26px; }

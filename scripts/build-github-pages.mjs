@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const disabledRoutes = [
+  resolve("src/app/api/customize/route.ts"),
   resolve("src/app/api/runs/route.ts"),
   resolve("src/app/api/openapi/route.ts"),
 ];

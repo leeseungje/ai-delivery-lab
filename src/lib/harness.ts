@@ -16,8 +16,12 @@ type ModelReview = {
 
 const stageTitles = ["요구사항 분석", "작업 계획", "독립 리뷰", "검증 계획", "결과 정리"] as const;
 
-async function requestModel<T>(system: string, prompt: string): Promise<T> {
-  const apiKey = process.env.LLM_API_KEY;
+export function hasModelCredentials() {
+  return Boolean(process.env.LLM_API_KEY || process.env.OPENAI_API_KEY);
+}
+
+export async function requestModel<T>(system: string, prompt: string, maxCompletionTokens?: number): Promise<T> {
+  const apiKey = process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("LLM_API_KEY가 설정되지 않았습니다.");
 
   const baseUrl = (process.env.LLM_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
@@ -32,6 +36,7 @@ async function requestModel<T>(system: string, prompt: string): Promise<T> {
       model,
       temperature: 0.2,
       response_format: { type: "json_object" },
+      ...(maxCompletionTokens && { max_completion_tokens: maxCompletionTokens }),
       messages: [
         { role: "system", content: system },
         { role: "user", content: prompt },
@@ -57,7 +62,7 @@ function asStringList(items: unknown, fallback: string[]): string[] {
 }
 
 export async function runHarness(input: CreateRunInput): Promise<RunResponse> {
-  if (!process.env.LLM_API_KEY) return makeDemoRun(input);
+  if (!hasModelCredentials()) return makeDemoRun(input);
 
   const rawPlan = await requestModel<Partial<ModelPlan>>(
       "당신은 요구사항 분석가입니다. 코드를 수정하거나 실행하지 말고 JSON으로 analysis(string), plan(string[]), testPlan(string[]), summary(string)를 반환하세요. 요청을 수용 조건과 위험 중심으로 정리하고 모호한 점을 표시하세요.",
