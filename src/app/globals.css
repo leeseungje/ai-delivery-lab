@@ -71,10 +71,31 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .profile-halo { position: absolute; border: 1px solid rgba(42,113,81,.2); border-radius: 50%; }
 .halo-one { width: 335px; height: 250px; transform: rotate(-34deg); }
 .halo-two { width: 280px; height: 350px; transform: rotate(29deg); border-color: rgba(42,113,81,.12); }
-.portrait-frame { z-index: 1; width: 242px; height: 242px; padding: 9px; overflow: hidden; border: 1px solid rgba(31,87,63,.18); border-radius: 50%; background: rgba(255,255,255,.68); box-shadow: 0 26px 60px rgba(40,79,56,.14); transform: rotate(-4deg); }
+.portrait-frame { position: relative; z-index: 1; width: 242px; height: 242px; padding: 9px; overflow: hidden; border: 1px solid rgba(31,87,63,.18); border-radius: 50%; background: rgba(255,255,255,.68); box-shadow: 0 26px 60px rgba(40,79,56,.14); transform: rotate(-4deg); }
 .portrait-frame img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.portrait-character { position: relative; width: 100%; height: 100%; }
-.portrait-eye { display: none; }
+.portrait-video {
+  position: absolute;
+  inset: 9px;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.portrait-playback {
+  position: absolute;
+  right: 13%;
+  bottom: 13%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #f8fbf4;
+  border-radius: 50%;
+  background: var(--deep);
+  color: #fff;
+  font-size: 12px;
+}
 .profile-stamp { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--deep); background: var(--mint); box-shadow: 0 8px 18px rgba(40,75,53,.13); font: 700 13px var(--mono); }
 .stamp-years { top: 56px; right: 12%; width: 62px; height: 62px; flex-direction: column; font-size: 15px; transform: rotate(8deg); }
 .stamp-years small { font-size: 7px; font-weight: 600; letter-spacing: .08em; }
@@ -94,57 +115,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   .stamp-role {
     animation: profile-float 7s ease-in-out -4s infinite;
   }
-
-  .portrait-character {
-    animation: portrait-sway 7s ease-in-out infinite;
-  }
-
-  /* Match the eye positions and skin color in profile-avatar.png. */
-  .portrait-character[data-gaze="tracking"] .portrait-eye {
-    display: block;
-    position: absolute;
-    top: 38.15%;
-    width: 10.5%;
-    height: 5.5%;
-    overflow: hidden;
-    background: #ffbdae;
-  }
-
-  .portrait-eye::before {
-    content: "";
-    position: absolute;
-    inset: -10% 24% 26%;
-    border-radius: 0 0 50% 50%;
-    background: #333;
-    translate: var(--gaze-x, 0px) var(--gaze-y, 0px);
-    transition: translate 90ms ease-out;
-  }
-
-  .portrait-eye-left { left: 33.9%; }
-  .portrait-eye-right { left: 54.1%; }
-
-  @media (hover: hover) and (pointer: fine) {
-    .portrait-character[data-gaze="tracking"]:hover .portrait-eye::before {
-      scale: 1.12 1.32;
-      transform-origin: top center;
-    }
-  }
-
-  .portrait-character::before,
-  .portrait-character::after {
-    content: "";
-    position: absolute;
-    top: 38.15%;
-    width: 10.5%;
-    height: 5.5%;
-    z-index: 1;
-    background: linear-gradient(#333, #333) center 24% / 47% 15% no-repeat #ffbdae;
-    opacity: 0;
-    animation: portrait-blink 5.4s step-end infinite;
-  }
-
-  .portrait-character::before { left: 33.9%; }
-  .portrait-character::after { left: 54.1%; }
 }
 
 @keyframes profile-float {
@@ -152,16 +122,6 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   50% { translate: 0 -6px; }
 }
 
-@keyframes portrait-sway {
-  0%, 50%, 100% { rotate: 0deg; }
-  25% { rotate: 3deg; }
-  75% { rotate: -3deg; }
-}
-
-@keyframes portrait-blink {
-  0%, 37%, 100% { opacity: 0; }
-  34% { opacity: 1; }
-}
 .proof-strip { display: grid; grid-template-columns: repeat(3, 1fr) 1.15fr; gap: 24px; padding: 27px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .proof-strip > div { min-height: 69px; display: flex; flex-direction: column; justify-content: center; }
 .proof-label { color: #86948c; font: 9px var(--mono); letter-spacing: .12em; margin-bottom: 7px; }

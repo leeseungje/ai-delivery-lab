@@ -69,7 +69,10 @@ export function LabDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
-  const portraitRef = useRef<HTMLDivElement>(null);
+  const portraitVideoRef = useRef<HTMLVideoElement>(null);
+  const [showPortraitVideo, setShowPortraitVideo] = useState(false);
+  const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
+  const [portraitPlaying, setPortraitPlaying] = useState(false);
   const stackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -94,32 +97,15 @@ export function LabDashboard() {
   }, []);
 
   useEffect(() => {
-    const portrait = portraitRef.current;
-    if (!portrait) return;
-
-    function followPointer(event: PointerEvent) {
-      if (!portrait || event.pointerType !== "mouse") return;
-      const bounds = portrait.getBoundingClientRect();
-      const x = event.clientX - (bounds.left + bounds.width * 0.49);
-      const y = event.clientY - (bounds.top + bounds.height * 0.40);
-      const distance = Math.max(60, Math.hypot(x, y));
-      portrait.style.setProperty("--gaze-x", `${(x / distance) * 3}px`);
-      portrait.style.setProperty("--gaze-y", `${(y / distance) * 2}px`);
-      portrait.dataset.gaze = "tracking";
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    function syncPortraitMotion() {
+      setShowPortraitVideo(motion.matches);
+      if (!motion.matches) setPortraitPlaying(false);
     }
 
-    function resetGaze() {
-      if (portrait) delete portrait.dataset.gaze;
-    }
-
-    window.addEventListener("pointermove", followPointer, { passive: true });
-    document.documentElement.addEventListener("pointerleave", resetGaze);
-    window.addEventListener("blur", resetGaze);
-    return () => {
-      window.removeEventListener("pointermove", followPointer);
-      document.documentElement.removeEventListener("pointerleave", resetGaze);
-      window.removeEventListener("blur", resetGaze);
-    };
+    syncPortraitMotion();
+    motion.addEventListener("change", syncPortraitMotion);
+    return () => motion.removeEventListener("change", syncPortraitMotion);
   }, []);
 
   useEffect(() => {
@@ -206,11 +192,38 @@ export function LabDashboard() {
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
           <div className="portrait-frame">
-            <div className="portrait-character" ref={portraitRef}>
-              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
-              <span className="portrait-eye portrait-eye-left" aria-hidden="true" />
-              <span className="portrait-eye portrait-eye-right" aria-hidden="true" />
-            </div>
+            <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
+            {showPortraitVideo && !portraitVideoFailed && (
+              <>
+                <video
+                  ref={portraitVideoRef}
+                  className="portrait-video"
+                  src={`${siteBasePath}/profile-motion.mp4`}
+                  poster={`${siteBasePath}/profile-avatar.png`}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  onPlaying={() => setPortraitPlaying(true)}
+                  onPause={() => setPortraitPlaying(false)}
+                  onError={() => setPortraitVideoFailed(true)}
+                />
+                <button
+                  className="portrait-playback"
+                  type="button"
+                  aria-label={portraitPlaying ? "프로필 영상 일시 정지" : "프로필 영상 재생"}
+                  onClick={() => {
+                    const video = portraitVideoRef.current;
+                    if (!video) return;
+                    if (video.paused) void video.play().catch(() => setPortraitPlaying(false));
+                    else video.pause();
+                  }}
+                >
+                  <span aria-hidden="true">{portraitPlaying ? "Ⅱ" : "▶"}</span>
+                </button>
+              </>
+            )}
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
