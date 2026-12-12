@@ -54,6 +54,14 @@ const stageOrder = [
 const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
 const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+const portraitReactions: { frames: Keyframe[]; duration: number }[] = [
+  { frames: [{ transform: "none" }, { transform: "scale(1.07, .91)", offset: .18 }, { transform: "translateY(-27px) scale(.97, 1.04)", offset: .48 }, { transform: "none" }], duration: 580 },
+  { frames: [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], duration: 660 },
+  { frames: [{ transform: "none" }, { transform: "rotate(-11deg)" }, { transform: "rotate(9deg)" }, { transform: "rotate(-6deg)" }, { transform: "none" }], duration: 560 },
+  { frames: [{ transform: "none" }, { transform: "scale(1.16, .85)" }, { transform: "scale(.94, 1.07)" }, { transform: "none" }], duration: 500 },
+  { frames: [{ transform: "none" }, { transform: "translateY(7px) rotate(9deg) scaleY(.9)" }, { transform: "none" }], duration: 580 },
+];
+
 const roadmapItems = [
   { id: "product-ui", title: "사용자 흐름과 화면", detail: "기획의 조건과 예외를 화면 동작으로 풀고, Figma 시안과 기존 기능을 비교해 빠진 흐름을 채웁니다.", tags: ["React", "Next.js", "UI architecture"] },
   { id: "api-contract", title: "API 계약과 데이터 연결", detail: "OpenAPI 계약을 읽어 타입과 검증 기준을 세우고, BFF부터 화면까지 응답 흐름을 연결합니다.", tags: ["OpenAPI", "Zod", "BFF"] },
@@ -71,6 +79,9 @@ export function LabDashboard() {
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
+  const portraitStageRef = useRef<HTMLDivElement>(null);
+  const portraitFrameRef = useRef<HTMLDivElement>(null);
+  const portraitReactionRef = useRef({ index: 0, animation: null as Animation | null });
   const stackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -104,6 +115,52 @@ export function LabDashboard() {
     motion.addEventListener("change", syncPortraitMotion);
     return () => motion.removeEventListener("change", syncPortraitMotion);
   }, []);
+
+  useEffect(() => {
+    if (!showPortraitVideo) return;
+    const stage = portraitStageRef.current;
+    if (!stage) return;
+    const target = stage;
+    const portraitReaction = portraitReactionRef.current;
+
+    function followPortraitPointer(event: PointerEvent) {
+      if (event.pointerType !== "mouse") return;
+      const bounds = target.getBoundingClientRect();
+      const x = event.clientX - bounds.left - bounds.width / 2;
+      const y = event.clientY - bounds.top - bounds.height / 2;
+      const distance = Math.max(bounds.width * .43, Math.hypot(x, y));
+      target.style.setProperty("--portrait-x", `${x / distance * 13}px`);
+      target.style.setProperty("--portrait-y", `${y / distance * 9}px`);
+      target.style.setProperty("--portrait-tilt", `${x / distance * 5}deg`);
+    }
+
+    function resetPortraitPointer() {
+      target.style.removeProperty("--portrait-x");
+      target.style.removeProperty("--portrait-y");
+      target.style.removeProperty("--portrait-tilt");
+    }
+
+    window.addEventListener("pointermove", followPortraitPointer, { passive: true });
+    window.addEventListener("blur", resetPortraitPointer);
+    document.documentElement.addEventListener("pointerleave", resetPortraitPointer);
+    return () => {
+      window.removeEventListener("pointermove", followPortraitPointer);
+      window.removeEventListener("blur", resetPortraitPointer);
+      document.documentElement.removeEventListener("pointerleave", resetPortraitPointer);
+      resetPortraitPointer();
+      portraitReaction.animation?.cancel();
+    };
+  }, [showPortraitVideo]);
+
+  function reactToPortraitClick() {
+    const frame = portraitFrameRef.current;
+    if (!frame || !showPortraitVideo) return;
+    const state = portraitReactionRef.current;
+    const reaction = portraitReactions[state.index];
+    state.index = (state.index + 1) % portraitReactions.length;
+    state.animation?.cancel();
+    state.animation = frame.animate(reaction.frames, { duration: reaction.duration, easing: "ease-in-out" });
+  }
 
   useEffect(() => {
     const section = document.querySelector<HTMLElement>("#roadmap");
@@ -184,25 +241,28 @@ export function LabDashboard() {
           </div>
           <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
-        <div className="hero-art" aria-label="GitHub 프로필 이미지와 경력">
+        <div className="hero-art" ref={portraitStageRef} aria-label="GitHub 프로필 이미지와 경력">
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
-          <div className="portrait-frame">
-            <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
-            {showPortraitVideo && !portraitVideoFailed && (
-              <video
-                className="portrait-video"
-                src={`${siteBasePath}/profile-motion.mp4`}
-                poster={`${siteBasePath}/profile-avatar.png`}
-                autoPlay
-                loop
-                muted
-                playsInline
-                aria-hidden="true"
-                onError={() => setPortraitVideoFailed(true)}
-              />
-            )}
+          <div className="portrait-follow">
+            <div className="portrait-frame" ref={portraitFrameRef}>
+              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
+              {showPortraitVideo && !portraitVideoFailed && (
+                <video
+                  className="portrait-video"
+                  src={`${siteBasePath}/profile-motion.mp4`}
+                  poster={`${siteBasePath}/profile-avatar.png`}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  aria-hidden="true"
+                  onError={() => setPortraitVideoFailed(true)}
+                />
+              )}
+              {showPortraitVideo && <button className="portrait-react" type="button" aria-label="프로필 캐릭터 움직이기" onClick={reactToPortraitClick} />}
+            </div>
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
