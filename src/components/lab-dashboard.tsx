@@ -53,6 +53,7 @@ const stageOrder = [
 
 const sampleRequest = "복지 신청을 수정한 뒤 목록으로 돌아오면, 방금 저장한 신청 내역이 보이도록 흐름을 개선해 주세요.";
 const siteBasePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+const usesBrowserSample = process.env.NEXT_PUBLIC_GITHUB_PAGES === "true";
 
 const portraitReactions: { frames: Keyframe[]; duration: number }[] = [
   { frames: [{ transform: "none" }, { transform: "scale(1.07, .91)", offset: .18 }, { transform: "translateY(-27px) scale(.97, 1.04)", offset: .48 }, { transform: "none" }], duration: 580 },
@@ -74,6 +75,7 @@ export function LabDashboard() {
   const [project, setProject] = useState<CreateRunInput["project"]>("worklife");
   const [request, setRequest] = useState(sampleRequest);
   const [result, setResult] = useState<RunResponse | null>(null);
+  const reviewOutputRef = useRef<HTMLElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
@@ -207,8 +209,7 @@ export function LabDashboard() {
     setError("");
     setResult(null);
     try {
-      if (process.env.NEXT_PUBLIC_GITHUB_PAGES === "true") {
-        await new Promise((resolve) => window.setTimeout(resolve, 280));
+      if (usesBrowserSample) {
         setResult(makeDemoRun({ project, request }));
         return;
       }
@@ -227,6 +228,18 @@ export function LabDashboard() {
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    const output = reviewOutputRef.current;
+    if (!result || !output) return;
+    const top = output.getBoundingClientRect().top;
+    if (top < 0 || top > window.innerHeight - 150) {
+      output.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    }
+  }, [result]);
 
   const resultById = new Map(result?.stages.map((stage) => [stage.id, stage]));
 
@@ -254,7 +267,7 @@ export function LabDashboard() {
           <p className="hero-lead">안녕하세요, 이승제입니다. 오래된 서비스는 다음 구조로 옮기고, 반복되는 개발 과정은 자동화해 왔습니다. AI에 일을 맡길 때도 완료 기준과 검증은 직접 챙깁니다.</p>
           <div className="hero-actions">
             <a className="button button-primary" href="#projects">대표 작업 보기 <span aria-hidden="true">↓</span></a>
-            <a className="button button-quiet" href="#lab">AI 개발 데모 <span aria-hidden="true">↗</span></a>
+            <a className="button button-quiet" href="#lab">개발 흐름 샘플 보기 <span aria-hidden="true">↓</span></a>
           </div>
           <div className="hero-footnote"><span className="pulse" /> FRONTEND ARCHITECTURE <span className="divider" /> AI-ASSISTED DELIVERY</div>
         </div>
@@ -264,7 +277,7 @@ export function LabDashboard() {
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
           <div className="portrait-follow" ref={portraitFollowRef}>
             <div className="portrait-frame" ref={portraitFrameRef}>
-              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
+              <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
               {showPortraitVideo && !portraitVideoFailed && (
                 <video
                   className="portrait-video"
@@ -346,7 +359,7 @@ export function LabDashboard() {
       <section className="work-section wrap" id="projects">
         <div className="section-heading"><div><p className="eyebrow"><span>04</span> SELECTED WORK</p><h2>직접 만든 것과,<br />직접 설계한 흐름</h2></div><p>개인 프로젝트와 안전한 샌드박스 데모입니다.<br />각 작업의 목적과 기술 선택을 저장소에서 확인할 수 있습니다.</p></div>
         <div className="work-grid">
-          <a className="work-card work-card-featured" href="https://github.com/leeseungje/ai-delivery-lab" target="_blank" rel="noreferrer"><span className="work-meta">01 / AI DELIVERY SYSTEM</span><h3>AI Delivery Lab</h3><p>요구사항 분석부터 독립 리뷰와 검증 계획까지. 코드 변경 없이 안전하게 시연하는 LLM·하네스 워크플로.</p><div className="work-tags"><span>Next.js</span><span>OpenAPI</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
+          <a className="work-card work-card-featured" href="https://github.com/leeseungje/ai-delivery-lab" target="_blank" rel="noreferrer"><span className="work-meta">01 / AI DELIVERY SYSTEM</span><h3>AI Delivery Lab</h3><p>개발 요청을 분석하고, 작업 계획을 리뷰한 뒤 검증 항목을 정하는 흐름을 보여주는 데모입니다.</p><div className="work-tags"><span>Next.js</span><span>OpenAPI</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
           <a className="work-card" href="https://github.com/leeseungje/erp_system" target="_blank" rel="noreferrer"><span className="work-meta">02 / WORKFLOW AUTOMATION</span><h3>ERP Automation</h3><p>결재서 작성과 필수 항목 확인 흐름을 가상 데이터로 경험하는 업무 자동화 데모.</p><div className="work-tags"><span>Next.js</span><span>Mock API</span><span>Playwright</span></div><span className="work-arrow">↗</span></a>
           <a className="work-card" href="https://github.com/leeseungje/dokkaebi-poker" target="_blank" rel="noreferrer"><span className="work-meta">03 / GAME SYSTEMS</span><h3>Dokkaebi Poker</h3><p>게임 규칙과 화면을 분리하고, 점수 계산과 효과 조합을 테스트 가능한 구조로 구현.</p><div className="work-tags"><span>TypeScript</span><span>Vite</span><span>Vitest</span></div><span className="work-arrow">↗</span></a>
         </div>
@@ -356,7 +369,9 @@ export function LabDashboard() {
       <section className="lab-section wrap" id="lab">
         <div className="section-heading">
           <div><p className="eyebrow"><span>05</span> INTERACTIVE DEMO</p><h2>AI Delivery Lab</h2></div>
-          <p>가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요.<br />{process.env.NEXT_PUBLIC_GITHUB_PAGES === "true" ? "GitHub Pages에서는 샘플 결과를 만듭니다." : "기본 모드는 API 키 없이 실행되는 데모입니다."}</p>
+          <p>{usesBrowserSample
+            ? "개발 요청을 어떻게 검토하는지 보여주는 예시입니다. 공개 페이지에서는 AI 모델을 호출하지 않으며, 입력한 문장은 정해진 샘플 결과에 참고용으로 표시됩니다."
+            : "가상의 요청을 넣고 단계별 분석·리뷰 결과를 확인해 보세요. 기본 모드는 API 키 없이 실행되는 데모입니다."}</p>
         </div>
 
         <div className="console-grid">
@@ -370,10 +385,10 @@ export function LabDashboard() {
               <option value="search">Search · 검색 결과 위젯</option>
             </select>
             <label className="field-label" htmlFor="request-input">요구사항</label>
-            <textarea id="request-input" value={request} onChange={(event) => setRequest(event.target.value)} maxLength={1200} />
-            <div className="input-meta"><span>데모 입력은 저장되지 않습니다</span><span>{request.length}/1200</span></div>
+            <textarea id="request-input" aria-describedby="request-hint" value={request} onChange={(event) => setRequest(event.target.value)} maxLength={1200} />
+            <div className="input-meta"><span id="request-hint">{request.trim().length < 12 ? "요구사항을 12자 이상 입력해 주세요" : "데모 입력은 저장되지 않습니다"}</span><span>{request.length}/1200</span></div>
             <button className="button button-run" onClick={runDemo} disabled={busy || request.trim().length < 12}>
-              {busy ? <><span className="spinner" /> 분석 중</> : <>파이프라인 실행 <span aria-hidden="true">→</span></>}
+              {busy ? <><span className="spinner" /> 분석 중</> : <>{usesBrowserSample ? "샘플 결과 보기" : "파이프라인 실행"} <span aria-hidden="true">→</span></>}
             </button>
             {error && <p className="error-message" role="alert">{error}</p>}
           </section>
@@ -394,14 +409,14 @@ export function LabDashboard() {
             <div className="pipeline-foot"><span>실행 정책</span><strong>사람 승인 전 코드·배포 변경 없음</strong></div>
           </section>
 
-          <section className="console-card output-card" aria-labelledby="output-title" aria-live="polite">
-            <div className="card-topline"><span className="mono-label">03 / REVIEW OUTPUT</span><span className="small-chip">{result?.provider === "openai-compatible" ? "LLM" : "MOCK"}</span></div>
+          <section className="console-card output-card" ref={reviewOutputRef} aria-labelledby="output-title" aria-live="polite">
+            <div className="card-topline"><span className="mono-label">03 / REVIEW OUTPUT</span><span className="small-chip">{result?.provider === "openai-compatible" ? "LLM" : "샘플"}</span></div>
             <h3 id="output-title">독립 리뷰</h3>
             {result ? <>
-              <div className={`review-banner ${result.status}`}><span className="review-symbol">{result.status === "complete" ? "✓" : "!"}</span><div><strong>{result.status === "complete" ? "진행 준비" : "확인 후 진행"}</strong><small>{result.provider === "demo" ? "가상 모델 결과" : "연결된 모델 결과"}</small></div></div>
+              <div className={`review-banner ${result.status}`}><span className="review-symbol">{result.status === "complete" ? "✓" : "!"}</span><div><strong>{result.status === "complete" ? "진행 준비" : "확인 후 진행"}</strong><small>{result.provider === "demo" ? "샘플 리뷰 결과" : "연결된 모델 결과"}</small></div></div>
               <ul className="finding-list">{result.stages.find((stage) => stage.id === "review")?.items.map((item) => <li key={item}>{item}</li>)}</ul>
-              <p className="execution-note">{result.executionNote}</p>
-            </> : <div className="empty-review"><span className="empty-orbit">◎</span><strong>아직 실행 결과가 없습니다</strong><p>왼쪽에 요청을 입력하고<br />파이프라인을 실행하세요.</p></div>}
+              <p className="execution-note">{usesBrowserSample ? "미리 작성한 검토 예시입니다. 여기서는 코드 변경이나 테스트 실행이 이루어지지 않습니다." : result.executionNote}</p>
+            </> : <div className="empty-review"><span className="empty-orbit">◎</span><strong>아직 결과가 없습니다</strong><p>{usesBrowserSample ? "‘샘플 결과 보기’를 누르면 검토 예시가 표시됩니다." : "요청을 입력하고 파이프라인을 실행하세요."}</p></div>}
           </section>
         </div>
 
