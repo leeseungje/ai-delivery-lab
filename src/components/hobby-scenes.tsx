@@ -1,147 +1,144 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { HobbyPanels, type HobbyId } from "./hobby-panels";
 
-const hobbies = [
-  {
-    id: "exercise", label: "운동", action: "다른 운동 분위기",
-    icon: "↗",
-    guide: "일단 운동화부터! 오늘은 어떻게 움직여 볼까?",
-    notes: [
-      ["운동을 시작할 때","처음부터 속도를 내기보다 걷거나 뛰면서 몸을 깨우는 시간이에요."],
-      ["나만의 페이스","기록을 잠시 내려놓고 몸이 가벼워지는 데 집중해요."],
-    ],
-    scenes: [
-      ["가볍게 몸 풀기", "오늘은 기록 대신 몸이 가벼워지는 느낌에 집중해 보는 날."],
-      ["한 바퀴 더", "하던 걸 멈추고 운동화 끈을 묶는 순간부터 기분이 달라져요."],
-      ["나만의 페이스", "다른 사람 속도는 내려놓고, 내 속도로 움직이는 시간."],
-    ],
-  },
-  {
-    id: "movie", label: "영화", action: "다른 영화 장르",
-    icon: "◩",
-    guide: "불 끄고 재생! 오늘은 어떤 이야기 속으로 들어가 볼까?",
-    notes: [
-      ["오늘의 상영관","웃고 싶은 날엔 코미디, 이야기 속에 푹 빠지고 싶은 날엔 미스터리. 기분에 따라 골라요."],
-      ["엔딩 이후","보고 난 뒤에도 자꾸 떠오르는 장면이 있으면, 그 영화는 오래 기억에 남아요."],
-    ],
-    scenes: [
-      ["미스터리", "한 장면만 더 보려다가, 결국 범인이 나올 때까지 보게 되는 영화."],
-      ["코미디", "줄거리보다 웃긴 한 장면이 더 오래 기억나는 영화."],
-      ["SF", "엔딩이 끝난 뒤에도 ‘그 세계라면 어떨까?’ 생각하게 되는 영화."],
-    ],
-  },
-  {
-    id: "music", label: "음악 감상", action: "다른 음악 분위기",
-    icon: "♫",
-    guide: "한 곡만 더 듣고 가자. 오늘 분위기에 어울리는 걸 골라 봐.",
-    notes: [
-      ["움직일 때","운동이나 드라이브를 할 때는 박자가 선명한 한 곡으로도 분위기가 달라져요."],
-      ["쉬고 싶을 때","하던 일을 멈추고 한 곡을 처음부터 끝까지 듣는 것도 꽤 좋은 휴식이에요."],
-    ],
-    scenes: [
-      ["말이 필요 없는 음악", "조용히 생각을 정리할 때 배경처럼 흐르는 연주곡."],
-      ["리듬 타는 저녁", "가만히 있어도 한쪽 발이 먼저 박자를 타는 음악."],
-      ["한 곡만 더", "다른 곡으로 넘어가기 전에 한 번 더 듣고 싶은 노래."],
-    ],
-  },
-  {
-    id: "drive", label: "드라이브", action: "다른 드라이브 장면",
-    icon: "⌁",
-    guide: "노을길이 좋을까, 도시의 밤이 좋을까? 창밖 풍경을 골라 봐.",
-    notes: [
-      ["창밖 구경","같은 길도 해가 질 때와 가로등이 켜질 때 느낌이 달라요."],
-      ["길 위의 음악","목적지에 도착해도 좋아하는 노래가 나오면 마지막 소절까지 듣고 내리고 싶어져요."],
-    ],
-    scenes: [
-      ["노을빛 도로", "하늘이 분홍빛으로 물들 때, 창밖 풍경을 천천히 바라보는 길."],
-      ["도시의 밤", "차창 너머로 불빛이 이어지는, 낮과는 다른 도시."],
-      ["초록이 많은 길", "건물 사이를 벗어나 나무와 하늘이 길게 보이는 풍경."],
-    ],
-  },
-] as const;
+const greetings = {
+    workout: ["하루는 운동으로 열어요.", "평일 아침 유산소 1시간이 기본 루틴이에요."],
+    movie:   ["주말엔 집에서 영화 한 편.", "기분 따라 고르는 게 포인트예요."],
+    music:   ["음악은 늘 배경에 있어요.", "운동할 때도, 드라이브할 때도요."],
+    drive:   ["가끔은 달리는 게 휴식이에요.", "음악 틀고 천천히 가는 드라이브예요."],
+    travel:  ["가끔은 훌쩍 떠나기도 해요.", "빡빡한 일정보다 여유 있는 여행파예요."],
+    game:    ["주말엔 게임으로 몰입해요.", "영화와 번갈아 맡는 쉼 담당이에요."]
+  } satisfies Record<HobbyId, [string, string]>;
+const hobbyIds = Object.keys(greetings) as HobbyId[];
+const reactionLines = [
+    ["점프 한 번!", "몸만 움직여요. 표정은 그대로예요."],
+    ["흔들흔들!", "가이드를 눌러 줘서 고마워요."],
+    ["꾸벅, 인사!", "취미 구경 천천히 하고 가세요."]
+  ];
+const reactionClasses = ["react-jump", "react-wiggle", "react-bow"];
 
 export function HobbyScenes() {
-  const [selection, setSelection] = useState({ hobby: 0, scene: 0 });
-  const [stamps, setStamps] = useState<string[]>([]);
-  const [greetings, setGreetings] = useState(0);
-  const hobby = hobbies[selection.hobby];
-  const [title, description] = hobby.scenes[selection.scene];
-  const stamped = stamps.includes(hobby.id);
-  const complete = stamps.length === hobbies.length;
+  const [active, setActive] = useState<HobbyId>("workout");
+  const [speech, setSpeech] = useState(["안녕! 나는 취미 가이드야.", "아래 탭을 눌러 봐. 취미마다 한마디씩 소개해 줄게.", "평소엔 살살 흔들리고, 눈만 깜빡여요"]);
+  const [bubbleId, setBubbleId] = useState(0);
+  const guide = useRef<HTMLButtonElement>(null);
+  const nextReaction = useRef(0);
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
-  function surprise() {
-    const offset = 1 + Math.floor(Math.random() * (hobbies.length - 1));
-    const index = (selection.hobby + offset) % hobbies.length;
-    setSelection({ hobby: index, scene: Math.floor(Math.random() * hobbies[index].scenes.length) });
-    setGreetings(0);
+  useEffect(() => {
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function follow(event: PointerEvent) {
+      const button = guide.current;
+      if (!button || motion.matches || event.pointerType !== "mouse") return;
+      const rect = button.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const x = (event.clientX - rect.left - rect.width / 2) / window.innerWidth;
+      const y = (event.clientY - rect.top - rect.height / 2) / window.innerHeight;
+      button.style.translate = `${(x * 12).toFixed(1)}px ${(y * 7).toFixed(1)}px`;
+    }
+    document.addEventListener("pointermove", follow);
+    return () => document.removeEventListener("pointermove", follow);
+  }, []);
+
+  function say(lines: string[]) {
+    setSpeech(lines);
+    setBubbleId((current) => current + 1);
+  }
+
+  function selectTab(id: HobbyId) {
+    if (id === active) return;
+    setActive(id);
+    say(greetings[id]);
+  }
+
+  function moveTab(event: KeyboardEvent<HTMLElement>) {
+    const index = hobbyIds.indexOf(active);
+    let next: HobbyId;
+    switch (event.key) {
+      case "ArrowRight": next = hobbyIds[(index + 1) % hobbyIds.length]; break;
+      case "ArrowLeft": next = hobbyIds[(index + hobbyIds.length - 1) % hobbyIds.length]; break;
+      case "Home": next = hobbyIds[0]; break;
+      case "End": next = hobbyIds[hobbyIds.length - 1]; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTab(next);
+    event.currentTarget.querySelector<HTMLButtonElement>(`#tab-${next}`)?.focus();
+  }
+
+  function react() {
+    const button = guide.current;
+    if (!button) return;
+    const index = nextReaction.current;
+    button.classList.remove(...reactionClasses);
+    void button.offsetWidth;
+    button.classList.add(reactionClasses[index]);
+    say(reactionLines[index]);
+    nextReaction.current = (index + 1) % reactionClasses.length;
   }
 
   return (
-    <section className="hobby-explorer" aria-label="취미 둘러보기">
-      <div className="hobby-guide" data-cheer={complete}>
-        <button className="hobby-guide-avatar" type="button" aria-label="취미 가이드 인사시키기" onClick={() => setGreetings((current) => current + 1)}>
-          <Image key={greetings} src={`${basePath}/profile-avatar.png`} alt="" width={76} height={76} className={greetings ? "hobby-guide-hop" : undefined} unoptimized />
-        </button>
-        <div role="status">
-          <strong>{complete ? "스탬프 투어 완료! ✦" : "취미 가이드"}</strong>
-          <p>{complete ? "네 가지 취미를 전부 둘러봤네! 함께 놀아줘서 고마워." : greetings % 2 ? "반가워! 장면을 구경하고 스탬프도 찍어 봐." : hobby.guide}</p>
-        </div>
-      </div>
-      <div className="hobby-controls">
-        <div className="hobby-options" aria-label="취미 선택" role="group">
-          {hobbies.map((option, hobbyIndex) => (
-            <button key={option.id} type="button" aria-pressed={selection.hobby === hobbyIndex} onClick={() => {
-              if (selection.hobby !== hobbyIndex) {
-                setSelection({ hobby: hobbyIndex, scene: 0 });
-                setGreetings(0);
-              }
-            }}><span aria-hidden="true">{option.icon}</span> {option.label}</button>
-          ))}
-        </div>
-        <button className="hobby-surprise" type="button" onClick={surprise}>랜덤으로 골라보기 <span aria-hidden="true">↻</span></button>
-      </div>
-      <div className="hobby-scene" data-hobby={hobby.id} data-variant={selection.scene}>
-        <div className="hobby-scene-copy">
-          <div role="status">
-            <span className="hobby-scene-label">{hobby.label}</span>
-            <h2>{title}</h2>
-            <p>{description}</p>
-          </div>
-          <button className="hobby-scene-next" type="button" onClick={() => {
-            setSelection((current) => ({ ...current, scene: (current.scene + 1) % hobby.scenes.length }));
-          }}>{hobby.action} <span aria-hidden="true">→</span></button>
-        </div>
-        <div className="hobby-art" key={`${hobby.id}-${selection.scene}`} aria-hidden="true">
-          <div className="hobby-shape"><i /><i /><i /></div>
-        </div>
-      </div>
-      <div className="hobby-notes" key={hobby.id}>
-        {hobby.notes.map(([heading, note]) => (
-          <details key={heading} className="hobby-note">
-            <summary><span>{heading}</span><span className="hobby-note-toggle" aria-hidden="true" /></summary>
-            <p>{note}</p>
-          </details>
-        ))}
-      </div>
-      <aside className="hobby-passport" aria-label="취미 스탬프">
+    <div className="hobby-wrap">
+      <Link className="hobby-home" href="/">← 포트폴리오</Link>
+      <header className="hobby-hero">
         <div>
-          <h2>취미 스탬프 <span role="status">{stamps.length}/{hobbies.length}</span></h2>
-          <ul>
-            {hobbies.map((option) => (
-              <li key={option.id} data-stamped={stamps.includes(option.id)} aria-label={`${option.label} ${stamps.includes(option.id) ? "완료" : "미수집"}`}>
-                <span aria-hidden="true">{stamps.includes(option.id) ? "✓" : option.icon}</span>
-                {option.label}
-              </li>
-            ))}
-          </ul>
+      <h1>일 밖에서는,<br /><em>이렇게</em> 쉬고 움직여요</h1>
+      <p>거창한 취미 자랑이 아니라, 평일과 주말을 채우는 일상의 기록입니다. 아침 운동으로 하루를 열고, 주말에는 집에서 영화와 음악으로 쉬고, 가끔 드라이브와 여행으로 환기하고, 게임으로 몰입하는 — 평범하지만 꾸준히 이어 가는 여섯 가지 취미를 소개합니다.</p>
+      <div className="hero-tags">
+        <span className="htag">평일 아침 · <b>운동으로 시작</b></span>
+        <span className="htag">주말 · <b>집에서 쉬는 편</b></span>
+        <span className="htag">환기 · <b>드라이브와 여행</b></span>
+        <span className="htag">몰입 · <b>영화와 게임</b></span>
+      </div>
+    </div>
+    
+        <div className="guide-stage">
+          <div role="status" className="bubble" key={bubbleId} data-pop={bubbleId > 0}>
+            {speech[0]}{speech.length === 3 && <span> {speech[1]}</span>}
+            <small>{speech.at(-1)}</small>
+          </div>
+          <button type="button" className="gorilla-wrap" ref={guide} aria-label="취미 가이드 누르기" onClick={react}>
+            <Image src={`${basePath}/hobby-gorilla.png`} alt="" width={220} height={220} unoptimized priority />
+            <span className="lid left" /><span className="lid right" />
+          </button>
+          <div className="gorilla-shadow" aria-hidden="true" />
         </div>
-        <button type="button" disabled={stamped} onClick={() => setStamps((current) => current.includes(hobby.id) ? current : [...current, hobby.id])}>
-          {hobby.label} {stamped ? "스탬프 완료" : "스탬프 찍기"}
-        </button>
-      </aside>
-    </section>
+      </header>
+      <nav className="tabs" role="tablist" aria-label="취미 선택" onKeyDown={moveTab}>
+    <button type="button" className="tab" role="tab" data-hobby="workout" aria-selected={active === "workout"} tabIndex={active === "workout" ? 0 : -1} onClick={() => selectTab("workout")} id="tab-workout" aria-controls="panel-workout">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" /></svg>
+      운동
+    </button>
+    <button type="button" className="tab" role="tab" data-hobby="movie" aria-selected={active === "movie"} tabIndex={active === "movie" ? 0 : -1} onClick={() => selectTab("movie")} id="tab-movie" aria-controls="panel-movie">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4" /></svg>
+      영화
+    </button>
+    <button type="button" className="tab" role="tab" data-hobby="music" aria-selected={active === "music"} tabIndex={active === "music" ? 0 : -1} onClick={() => selectTab("music")} id="tab-music" aria-controls="panel-music">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></svg>
+      음악감상
+    </button>
+    <button type="button" className="tab" role="tab" data-hobby="drive" aria-selected={active === "drive"} tabIndex={active === "drive" ? 0 : -1} onClick={() => selectTab("drive")} id="tab-drive" aria-controls="panel-drive">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 16 6.6 9.6A2 2 0 0 1 8.5 8h7a2 2 0 0 1 1.9 1.6L19 16" /><path d="M3 16h18v4h-2.5M3 20h2.5M21 20h-2.5" /><path d="M7 13h.01M17 13h.01" /></svg>
+      드라이브
+    </button>
+    <button type="button" className="tab" role="tab" data-hobby="travel" aria-selected={active === "travel"} tabIndex={active === "travel" ? 0 : -1} onClick={() => selectTab("travel")} id="tab-travel" aria-controls="panel-travel">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
+      여행
+    </button>
+    <button type="button" className="tab" role="tab" data-hobby="game" aria-selected={active === "game"} tabIndex={active === "game" ? 0 : -1} onClick={() => selectTab("game")} id="tab-game" aria-controls="panel-game">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9h12a4 4 0 0 1 4 4.2c0 2-1.6 3.8-3.6 3.8-1.2 0-2-.6-2.7-1.4H8.3C7.6 16.4 6.8 17 5.6 17 3.6 17 2 15.2 2 13.2A4 4 0 0 1 6 9z" /><path d="M7 12v3M5.5 13.5h3" /><circle cx="16" cy="12.4" r=".4" /><circle cx="18" cy="14.6" r=".4" /></svg>
+      게임
+    </button>
+  </nav>
+      <HobbyPanels active={active} />
+      <section className="card closing">
+    <div className="mark"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" /></svg></div>
+    <p><b>여섯 취미를 관통하는 건 리듬입니다.</b> 평일 아침 운동으로 몸의 리듬을 만들고, 주말에는 영화·음악·게임으로 쉬고, 드라이브와 여행으로 환기합니다. 일에서 중요하게 여기는 꾸준함과 균형이, 취미에서도 그대로 드러나는 셈이에요.</p>
+  </section>
+    </div>
   );
 }
