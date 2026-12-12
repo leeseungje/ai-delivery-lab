@@ -117,8 +117,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
     display: block;
     position: absolute;
     top: 38.15%;
-    width: 6.5%;
-    height: 4.4%;
+    width: 10.5%;
+    height: 5.5%;
     overflow: hidden;
     background: #ffbdae;
   }
@@ -126,15 +126,15 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   .portrait-eye::before {
     content: "";
     position: absolute;
-    inset: -12% 11% 12%;
+    inset: -10% 24% 26%;
     border-radius: 0 0 50% 50%;
     background: #333;
     translate: var(--gaze-x, 0px) var(--gaze-y, 0px);
     transition: translate 90ms ease-out;
   }
 
-  .portrait-eye-left { left: 35.9%; }
-  .portrait-eye-right { left: 56.1%; }
+  .portrait-eye-left { left: 33.9%; }
+  .portrait-eye-right { left: 54.1%; }
 
   @media (hover: hover) and (pointer: fine) {
     .portrait-character[data-gaze="tracking"]:hover .portrait-eye::before {
@@ -148,16 +148,16 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
     content: "";
     position: absolute;
     top: 38.15%;
-    width: 6.5%;
-    height: 4.4%;
+    width: 10.5%;
+    height: 5.5%;
     z-index: 1;
-    background: linear-gradient(#333, #333) center 30% / 76% 19% no-repeat #ffbdae;
+    background: linear-gradient(#333, #333) center 24% / 47% 15% no-repeat #ffbdae;
     opacity: 0;
     animation: portrait-blink 5.4s step-end infinite;
   }
 
-  .portrait-character::before { left: 35.9%; }
-  .portrait-character::after { left: 56.1%; }
+  .portrait-character::before { left: 33.9%; }
+  .portrait-character::after { left: 54.1%; }
 }
 
 @keyframes profile-float {
