@@ -69,10 +69,8 @@ export function LabDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
-  const portraitVideoRef = useRef<HTMLVideoElement>(null);
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
-  const [portraitPlaying, setPortraitPlaying] = useState(false);
   const stackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -100,7 +98,6 @@ export function LabDashboard() {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     function syncPortraitMotion() {
       setShowPortraitVideo(motion.matches);
-      if (!motion.matches) setPortraitPlaying(false);
     }
 
     syncPortraitMotion();
@@ -194,35 +191,17 @@ export function LabDashboard() {
           <div className="portrait-frame">
             <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
             {showPortraitVideo && !portraitVideoFailed && (
-              <>
-                <video
-                  ref={portraitVideoRef}
-                  className="portrait-video"
-                  src={`${siteBasePath}/profile-motion.mp4`}
-                  poster={`${siteBasePath}/profile-avatar.png`}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  aria-hidden="true"
-                  onPlaying={() => setPortraitPlaying(true)}
-                  onPause={() => setPortraitPlaying(false)}
-                  onError={() => setPortraitVideoFailed(true)}
-                />
-                <button
-                  className="portrait-playback"
-                  type="button"
-                  aria-label={portraitPlaying ? "프로필 영상 일시 정지" : "프로필 영상 재생"}
-                  onClick={() => {
-                    const video = portraitVideoRef.current;
-                    if (!video) return;
-                    if (video.paused) void video.play().catch(() => setPortraitPlaying(false));
-                    else video.pause();
-                  }}
-                >
-                  <span aria-hidden="true">{portraitPlaying ? "Ⅱ" : "▶"}</span>
-                </button>
-              </>
+              <video
+                className="portrait-video"
+                src={`${siteBasePath}/profile-motion.mp4`}
+                poster={`${siteBasePath}/profile-avatar.png`}
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-hidden="true"
+                onError={() => setPortraitVideoFailed(true)}
+              />
             )}
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
