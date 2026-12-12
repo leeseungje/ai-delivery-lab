@@ -207,33 +207,80 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .stack-icon svg rect { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .stack-icon svg path:not([fill]) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
 .stack-name { overflow: hidden; color: #42574b; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.stack-description { color: #42574b; font-size: 11px; line-height: 1.6; }
+.stack-item:focus-visible { outline: 2px solid #72a43d; outline-offset: 2px; }
 
 @media (hover: hover) and (pointer: fine) {
-  .stack-item:hover {
+  .stack-item { position: relative; }
+
+  .stack-description {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: max(100%, 155px);
+    padding: 8px 10px;
+    border: 1px solid #becfaf;
+    border-radius: 7px;
+    background: #fff;
+    box-shadow: 0 6px 14px rgba(30, 61, 47, .14);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .stack-item:is(:hover, :focus-visible) {
+    z-index: 1;
     border-color: #becfaf;
     background: #f7faef;
     box-shadow: 0 8px 18px rgba(30, 61, 47, .12);
   }
 
-  .stack-item:hover .stack-icon {
+  .stack-item:is(:hover, :focus-visible) .stack-description {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .stack-item:is(:hover, :focus-visible) .stack-icon {
     background: var(--mint);
     box-shadow: 0 3px 8px rgba(30, 61, 47, .15);
   }
 
-  .stack-item:hover .stack-name { color: var(--deep); }
+  .stack-item:is(:hover, :focus-visible) .stack-name { color: var(--deep); }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .stack-item {
-    transition: translate .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+    transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
   }
 
   .stack-icon {
-    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+    transition: background-color .2s ease, box-shadow .2s ease;
   }
 
-  .stack-item:hover { translate: 0 -4px; }
-  .stack-item:hover .stack-icon { transform: rotate(-7deg) scale(1.08); }
+  .stack-groups[data-entered="true"] .stack-icon {
+    animation: stack-icon-hop .35s ease-out var(--stack-hop-delay, 0ms);
+  }
+
+  /* Let the one-time animation finish without moving an icon being inspected. */
+  .stack-item:focus-visible .stack-icon { transform: none !important; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-item:hover .stack-icon { transform: none !important; }
+}
+
+@keyframes stack-icon-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  42% { transform: translateY(-6px) rotate(-7deg); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .stack-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .stack-description { grid-column: 1 / -1; }
 }
 .stack-brand-note { margin: 12px 0 0; color: #9aa49d; font-size: 8px; }
 .console-grid { display: grid; grid-template-columns: 1.05fr 1fr .92fr; gap: 13px; align-items: stretch; }

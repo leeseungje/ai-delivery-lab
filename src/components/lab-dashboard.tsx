@@ -20,26 +20,26 @@ import {
 import type { CreateRunInput, RunResponse } from "@/lib/contracts";
 import { makeDemoRun } from "@/lib/demo-run";
 
-type StackItem = { name: string; icon: SimpleIcon } | { name: string; icon: "playwright" };
+type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
 
 const stackGroups: { label: string; items: StackItem[] }[] = [
   { label: "FRONTEND", items: [
-    { name: "Next.js", icon: siNextdotjs },
-    { name: "React", icon: siReact },
-    { name: "TypeScript", icon: siTypescript },
-    { name: "Tailwind CSS", icon: siTailwindcss },
+    { name: "Next.js", icon: siNextdotjs, description: "화면 라우팅과 서버 API를 구성하고, 포트폴리오를 정적 사이트로 배포합니다." },
+    { name: "React", icon: siReact, description: "화면을 재사용 가능한 컴포넌트로 나누고, 입력과 실행 결과에 따라 UI를 갱신합니다." },
+    { name: "TypeScript", icon: siTypescript, description: "컴포넌트와 API가 주고받는 데이터의 타입을 정의해 개발 중 오류를 발견합니다." },
+    { name: "Tailwind CSS", icon: siTailwindcss, description: "유틸리티 클래스로 간격, 색상, 반응형 레이아웃을 구성합니다." },
   ] },
   { label: "API & TOOLING", items: [
-    { name: "Node.js", icon: siNodedotjs },
-    { name: "OpenAPI", icon: siOpenapiinitiative },
-    { name: "Zod", icon: siZod },
-    { name: "GitHub", icon: siGithub },
+    { name: "Node.js", icon: siNodedotjs, description: "서버 API를 실행하고, 정적 사이트 빌드 같은 반복 작업을 스크립트로 처리합니다." },
+    { name: "OpenAPI", icon: siOpenapiinitiative, description: "API 요청과 응답 형식을 명세하고, Swagger UI에서 계약을 확인합니다." },
+    { name: "Zod", icon: siZod, description: "요청과 응답이 정의한 형식에 맞는지 실행 중에 검증합니다." },
+    { name: "GitHub", icon: siGithub, description: "코드와 변경 이력을 관리하고 GitHub Pages로 포트폴리오를 공개합니다." },
   ] },
   { label: "QUALITY & OPS", items: [
-    { name: "Playwright", icon: "playwright" },
-    { name: "Vitest", icon: siVitest },
-    { name: "Grafana", icon: siGrafana },
-    { name: "Lighthouse", icon: siLighthouse },
+    { name: "Playwright", icon: "playwright", description: "브라우저에서 입력부터 실행 결과까지 사용자 흐름을 자동으로 검증합니다." },
+    { name: "Vitest", icon: siVitest, description: "Dokkaebi Poker의 족보 판정과 점수 계산 같은 규칙을 단위 테스트합니다." },
+    { name: "Grafana", icon: siGrafana, description: "운영 지표를 대시보드로 확인하고 평소와 다른 변화를 살펴봅니다." },
+    { name: "Lighthouse", icon: siLighthouse, description: "페이지의 성능과 접근성을 점검하고 개선할 항목을 찾습니다." },
   ] },
 ];
 
@@ -70,6 +70,28 @@ export function LabDashboard() {
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
   const portraitRef = useRef<HTMLDivElement>(null);
+  const stackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      const icons = Array.from(stack.querySelectorAll<HTMLElement>(".stack-icon"));
+      for (let index = icons.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [icons[index], icons[randomIndex]] = [icons[randomIndex], icons[index]];
+      }
+      icons.forEach((icon, index) => {
+        icon.style.setProperty("--stack-hop-delay", `${index * 85}ms`);
+      });
+      stack.dataset.entered = "true";
+      observer.disconnect();
+    });
+    observer.observe(stack);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const portrait = portraitRef.current;
@@ -233,17 +255,18 @@ export function LabDashboard() {
           <div><p className="eyebrow"><span>03</span> STACK</p><h2 id="stack-title">손에 익은 도구들</h2></div>
           <p>실제 프로젝트와 데모에서 사용한 기술입니다.</p>
         </div>
-        <div className="stack-groups">
+        <div className="stack-groups" ref={stackRef}>
           {stackGroups.map((group) => <section className="stack-group" aria-label={group.label} key={group.label}>
             <p className="stack-group-label">{group.label}</p>
             <ul className="stack-items">
-              {group.items.map((item) => <li className="stack-item" key={item.name}>
+              {group.items.map((item) => <li className="stack-item" key={item.name} tabIndex={0}>
                 <span className="stack-icon" aria-hidden="true">
                   {typeof item.icon === "string"
                     ? <svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="22" rx="4" /><path d="M4 11h24M10 8h.01M14 8h.01M12 17h8M12 21h5" /></svg>
                     : <svg viewBox="0 0 24 24" focusable="false" style={{ color: `#${item.icon.hex}` }}><path fill="currentColor" d={item.icon.path} /></svg>}
                 </span>
                 <span className="stack-name">{item.name}</span>
+                <span className="stack-description">{item.description}</span>
               </li>)}
             </ul>
           </section>)}
