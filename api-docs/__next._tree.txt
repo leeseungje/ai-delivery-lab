@@ -1,5 +1,5 @@
-:HL["/ai-delivery-lab/_next/static/chunks/293djt26uz7mn.css","style"]
+:HL["/ai-delivery-lab/_next/static/chunks/123bg5vwacc5y.css","style"]
 :HL["/ai-delivery-lab/_next/static/chunks/2f2-3levxprt4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"api-docs","h":96,"c":"$Q2"}]]
-0:{"b":"swqnWGyMMMX0DmdUXmBoM","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"M5rSfukgPzEmkaZWbe2Fv","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
