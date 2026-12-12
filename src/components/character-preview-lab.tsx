@@ -263,15 +263,24 @@ export function CharacterPreviewLab({ aiImages, ...customizer }: CustomizerProps
             <button className="button button-primary" type="button" disabled={!aiImages || generating} onClick={() => void generateImage()}>{generating ? "이미지 생성 중…" : "AI 이미지 생성"}</button>
             <button className="button button-quiet" type="submit" disabled={generating}>브라우저 캐릭터 만들기</button>
           </div>
-          {generating && <p role="status">AI가 일러스트를 만드는 중입니다.</p>}
+          <p className="sr-only" role="status">{generating ? "캐릭터 일러스트를 생성하는 중입니다." : ""}</p>
           {error && <p className="character-lab-error" role="alert">{error}</p>}
         </form>
-        <section className="character-lab-preview" ref={previewRef} aria-label="캐릭터 미리보기">
+        <section className="character-lab-preview" ref={previewRef} aria-label="캐릭터 미리보기" aria-busy={generating}>
           {image ? <figure className="character-card">
             {/* eslint-disable-next-line @next/next/no-img-element -- The result is a temporary browser blob. */}
             <img className="generated-character" src={image.url} alt="프롬프트로 생성한 캐릭터 일러스트" />
             <figcaption role="status"><strong>AI 생성 일러스트</strong><span className="generated-character-prompt">{image.prompt}</span></figcaption>
-          </figure> : generating ? <p>그림을 만드는 중입니다.</p> : character && <CharacterPreview key={generation} character={character} />}
+          </figure> : generating ? (
+            <div className="character-generating">
+              <div className="character-generating-art" aria-hidden="true">
+                <span className="character-generating-frame" />
+                <span className="character-generating-dots"><i /><i /><i /></span>
+              </div>
+              <strong>캐릭터를 그리고 있어요</strong>
+              <p>완성된 일러스트가 여기에 표시됩니다.</p>
+            </div>
+          ) : character && <CharacterPreview key={generation} character={character} />}
         </section>
       </div>
       <PortfolioCustomizer {...customizer} />
