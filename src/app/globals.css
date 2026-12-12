@@ -56,6 +56,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .portrait-frame { z-index: 1; width: 242px; height: 242px; padding: 9px; overflow: hidden; border: 1px solid rgba(31,87,63,.18); border-radius: 50%; background: rgba(255,255,255,.68); box-shadow: 0 26px 60px rgba(40,79,56,.14); transform: rotate(-4deg); }
 .portrait-frame img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .portrait-character { position: relative; width: 100%; height: 100%; }
+.portrait-eye { display: none; }
 .profile-stamp { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--deep); background: var(--mint); box-shadow: 0 8px 18px rgba(40,75,53,.13); font: 700 13px var(--mono); }
 .stamp-years { top: 56px; right: 12%; width: 62px; height: 62px; flex-direction: column; font-size: 15px; transform: rotate(8deg); }
 .stamp-years small { font-size: 7px; font-weight: 600; letter-spacing: .08em; }
@@ -81,6 +82,29 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   }
 
   /* Match the eye positions and skin color in profile-avatar.png. */
+  .portrait-character[data-gaze="tracking"] .portrait-eye {
+    display: block;
+    position: absolute;
+    top: 38.15%;
+    width: 6.5%;
+    height: 4.4%;
+    overflow: hidden;
+    background: #ffbdae;
+  }
+
+  .portrait-eye::before {
+    content: "";
+    position: absolute;
+    inset: -12% 11% 12%;
+    border-radius: 0 0 50% 50%;
+    background: #333;
+    translate: var(--gaze-x, 0px) var(--gaze-y, 0px);
+    transition: translate 90ms ease-out;
+  }
+
+  .portrait-eye-left { left: 35.9%; }
+  .portrait-eye-right { left: 56.1%; }
+
   .portrait-character::before,
   .portrait-character::after {
     content: "";
@@ -88,7 +112,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
     top: 38.15%;
     width: 6.5%;
     height: 4.4%;
-    border-radius: 0 0 50% 50%;
+    z-index: 1;
     background: linear-gradient(#333, #333) center 30% / 76% 19% no-repeat #ffbdae;
     opacity: 0;
     animation: portrait-blink 5.4s step-end infinite;

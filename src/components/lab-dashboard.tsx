@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SimpleIcon } from "simple-icons";
 import {
   siGithub,
@@ -69,6 +69,36 @@ export function LabDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
+  const portraitRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const portrait = portraitRef.current;
+    if (!portrait) return;
+
+    function followPointer(event: PointerEvent) {
+      if (!portrait || event.pointerType !== "mouse") return;
+      const bounds = portrait.getBoundingClientRect();
+      const x = event.clientX - (bounds.left + bounds.width * 0.49);
+      const y = event.clientY - (bounds.top + bounds.height * 0.40);
+      const distance = Math.max(60, Math.hypot(x, y));
+      portrait.style.setProperty("--gaze-x", `${(x / distance) * 3}px`);
+      portrait.style.setProperty("--gaze-y", `${(y / distance) * 2}px`);
+      portrait.dataset.gaze = "tracking";
+    }
+
+    function resetGaze() {
+      if (portrait) delete portrait.dataset.gaze;
+    }
+
+    window.addEventListener("pointermove", followPointer, { passive: true });
+    document.documentElement.addEventListener("pointerleave", resetGaze);
+    window.addEventListener("blur", resetGaze);
+    return () => {
+      window.removeEventListener("pointermove", followPointer);
+      document.documentElement.removeEventListener("pointerleave", resetGaze);
+      window.removeEventListener("blur", resetGaze);
+    };
+  }, []);
 
   useEffect(() => {
     const section = document.querySelector<HTMLElement>("#roadmap");
@@ -154,8 +184,10 @@ export function LabDashboard() {
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
           <div className="portrait-frame">
-            <div className="portrait-character">
+            <div className="portrait-character" ref={portraitRef}>
               <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
+              <span className="portrait-eye portrait-eye-left" aria-hidden="true" />
+              <span className="portrait-eye portrait-eye-right" aria-hidden="true" />
             </div>
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
