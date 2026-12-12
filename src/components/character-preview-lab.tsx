@@ -33,6 +33,7 @@ const modelExamples = [
   { label: "따뜻한 편집 디자인", prompt: "따뜻한 모래색 바탕에 잡지처럼 제목을 가운데 두고 세리프 글꼴을 써줘. 섹션 사이에 여유를 줘." },
   { label: "간결한 소개", prompt: "첫 화면 소개를 서비스 이관과 UI 검증 경험이 드러나게 한 문장으로 바꿔줘. 제목은 현대적인 고딕체로 하고 여백은 줄여줘." },
 ];
+const blackThemeRequest = /^(?:포트폴리오(?:전체)?(?:를|을)?)?(?:블랙|검정|검은색|차콜|다크)(?:테마|계열)?(?:으로|로)?(?:(?:변경|처리|적용)(?:해주세요|해줘|하고싶어요)|바꿔(?:주세요|줘))?$/;
 
 type CustomizerProps = {
   appearance: PortfolioAppearance;
@@ -55,14 +56,18 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ prompt: value, appearance }),
       });
-      const body = await response.json();
+      const body = await response.json().catch(() => null);
       if (!response.ok) {
-        setStatus(typeof body.error === "string" ? body.error : "요청을 처리하지 못했습니다.");
+        setStatus(typeof body?.error === "string" ? body.error : "AI 서버가 요청을 처리하지 못했습니다.");
         return;
       }
-      const result = customizeResultSchema.parse(body);
-      onAppearanceChange(result.changes);
-      setStatus(result.message);
+      const result = customizeResultSchema.safeParse(body);
+      if (!result.success) {
+        setStatus("AI 응답을 화면에 적용하지 못했습니다. 페이지를 새로고침하고 다시 시도해 주세요.");
+        return;
+      }
+      onAppearanceChange(result.data.changes);
+      setStatus(result.data.message);
     } catch {
       setStatus("AI 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.");
     } finally {
@@ -72,6 +77,11 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
 
   function apply(value: string) {
     if (busy || !value.trim()) return;
+    if (blackThemeRequest.test(value.replace(/[\s.!。]+/g, ""))) {
+      onAppearanceChange({ palette: "black" });
+      setStatus("포트폴리오 전체에 블랙 테마를 적용했습니다.");
+      return;
+    }
     if (aiEnabled) {
       void applyWithModel(value);
       return;
