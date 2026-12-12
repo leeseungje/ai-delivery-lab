@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const appearanceSchema = z.object({
-  palette: z.enum(["mint", "lavender", "sky", "sand", "rose", "night"]),
+  palette: z.enum(["mint", "lavender", "sky", "sand", "rose", "night", "black"]),
   accent: z.string().regex(/^#[\da-f]{6}$/i).or(z.literal("")),
   headline: z.string().trim().max(100),
   intro: z.string().trim().max(240),

@@ -22,11 +22,13 @@ const animals = {
 type Animal = keyof typeof animals;
 
 const appearanceExamples = [
+  { label: "블랙 테마", prompt: "포트폴리오 전체를 블랙 계열로 바꿔줘." },
   { label: "라벤더 배경", prompt: "라벤더 배경과 보라색 강조색으로 바꿔줘." },
   { label: "하늘색 + 제목", prompt: '하늘색 테마로 바꾸고 제목은 "복잡한 문제를, 쓰기 쉬운 화면으로."로 해줘.' },
   { label: "움직임 줄이기", prompt: "프로필 움직임을 줄여줘." },
 ];
 const modelExamples = [
+  { label: "블랙 테마", prompt: "포트폴리오 전체를 블랙 계열로 바꿔줘." },
   { label: "차분한 밤", prompt: "첫 화면을 차분한 밤 분위기로 바꾸고, 강조색은 밝은 민트로 해줘. 제목은 조금 더 차분하고 짧게 다듬어줘." },
   { label: "따뜻한 편집 디자인", prompt: "따뜻한 모래색 바탕에 잡지처럼 제목을 가운데 두고 세리프 글꼴을 써줘. 섹션 사이에 여유를 줘." },
   { label: "간결한 소개", prompt: "첫 화면 소개를 서비스 이관과 UI 검증 경험이 드러나게 한 문장으로 바꿔줘. 제목은 현대적인 고딕체로 하고 여백은 줄여줘." },
@@ -77,10 +79,11 @@ function PortfolioCustomizer({ appearance, aiEnabled, onAppearanceChange }: Cust
     const titlePattern = /제목(?:은|을)?\s*["“]([^"”\r\n]{1,65})["”]/;
     const headline = value.match(titlePattern)?.[1].trim() ?? "";
     const style = value.replace(titlePattern, "");
-    const palette = /라벤더|보라/.test(style) ? "lavender" : /하늘색|파란색/.test(style) ? "sky" : /민트/.test(style) ? "mint" : undefined;
+    const palette = /블랙|검정|검은색|차콜|다크|black|dark/i.test(style) ? "black"
+      : /라벤더|보라/.test(style) ? "lavender" : /하늘색|파란색/.test(style) ? "sky" : /민트/.test(style) ? "mint" : undefined;
     const still = /움직임.{0,8}(줄|끄|없|멈)|정지/.test(style) ? true : /움직임.{0,8}(켜|재생)/.test(style) ? false : undefined;
     if (!headline && still === undefined && !palette) {
-      setStatus("민트·라벤더·하늘색, 따옴표로 감싼 제목, 또는 ‘움직임 줄이기’를 적어 주세요.");
+      setStatus("블랙·민트·라벤더·하늘색, 따옴표로 감싼 제목, 또는 ‘움직임 줄이기’를 적어 주세요.");
       return;
     }
     onAppearanceChange({
