@@ -16,6 +16,25 @@ test("the hobby tab changes scenes and can pick a different hobby", async ({ pag
   await expect(scene).not.toHaveAttribute("data-hobby", "exercise");
 });
 
+test("hobby guide, expanded story and four stamps work on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/hobbies");
+  const guide = page.locator(".hobby-guide");
+  await guide.getByRole("button").click();
+  await expect(guide.getByRole("status")).toContainText("반가워!");
+  await page.getByText("운동을 시작할 때", { exact: true }).click();
+  await expect(page.getByText("처음부터 속도를 내기보다", { exact: false })).toBeVisible();
+  const passport = page.getByRole("complementary", { name: "취미 스탬프" });
+  for (const label of ["운동", "영화", "음악 감상", "드라이브"]) {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    await passport.getByRole("button", { name: `${label} 스탬프 찍기` }).click();
+    await expect(passport.getByRole("button", { name: `${label} 스탬프 완료` })).toBeDisabled();
+  }
+  await expect(passport.getByRole("status")).toHaveText("4/4");
+  await expect(guide.getByRole("status")).toContainText("스탬프 투어 완료!");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+});
+
 test("the roaming character speaks by section, falls asleep and celebrates the ending", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();

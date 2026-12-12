@@ -22,8 +22,8 @@ export default function HobbiesPage() {
       </header>
       <section className="hobbies-content wrap" aria-labelledby="hobbies-title">
         <header className="hobbies-intro">
-          <h1 id="hobbies-title">오늘은 뭐 하고 쉴까요?</h1>
-          <p>제가 쉬는 시간에 즐기는 네 가지예요. 하나 골라서 화면을 바꿔보세요.</p>
+          <h1 id="hobbies-title">일이 끝나면,<br />이렇게 쉬어요<span>.</span></h1>
+          <p>몸을 움직이고, 영화 한 편 보고, 음악을 들으며 달려요. 궁금한 취미부터 골라 보세요.</p>
         </header>
         <HobbyScenes />
       </section>

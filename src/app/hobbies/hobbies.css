@@ -5,6 +5,46 @@
 .hobbies-content { padding-block: clamp(36px, 7vw, 82px); }
 .hobbies-intro h1 { margin: 0; font: 400 clamp(38px, 6.5vw, 76px) / 1.05 "Jua", "Noto Sans KR", sans-serif; letter-spacing: -.045em; }
 .hobbies-intro p { margin: 12px 0 25px; color: #554f4b; font-size: 15px; line-height: 1.65; word-break: keep-all; }
+.hobbies-intro h1 span { color: #965035; }
+.hobby-guide {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 12px clamp(12px, 3vw, 24px);
+  border: 1px solid #d5d7c2;
+  border-radius: 20px;
+  background: #e9ebdb;
+  color: #313c31;
+}
+.hobby-guide[data-cheer="true"] { border-color: #d7bb6b; background: #fff0bd; }
+.hobby-explorer .hobby-guide-avatar {
+  flex: none;
+  padding: 0;
+  border: 2px solid #c1cbb7;
+  border-radius: 50%;
+  background: #f8f9ee;
+}
+.hobby-guide-avatar img { display: block; width: clamp(52px, 9vw, 76px); height: auto; border-radius: 50%; }
+.hobby-guide p { margin: 4px 0 0; line-height: 1.5; font-size: 14px; word-break: keep-all; }
+.hobby-options button span { font-size: 16px; vertical-align: middle; }
+.hobby-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; margin-block: 14px; }
+.hobby-note { border: 1px solid #d9d0bf; border-radius: 16px; background: #fcf9f2; }
+.hobby-note summary { min-height: 58px; display: flex; justify-content: space-between; align-items: center; gap: 10px; cursor: pointer; padding: 12px 17px; font-weight: 700; }
+.hobby-note summary::-webkit-details-marker { display: none; }
+.hobby-note summary:hover { color: #8a482e; }
+.hobby-note-toggle::before { content: "+"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #eee6d6; }
+.hobby-note[open] .hobby-note-toggle::before { content: "−"; }
+.hobby-note p { margin: 0; padding: 0 17px 17px; color: #585047; font-size: 14px; line-height: 1.65; word-break: keep-all; }
+.hobby-passport { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 16px; border: 1px dashed #bbae97; border-radius: 16px; }
+.hobby-passport h2 { margin: 0 0 8px; font-size: 15px; }
+.hobby-passport h2 span { margin-left: 5px; color: #655b4b; font-variant-numeric: tabular-nums; }
+.hobby-passport ul { display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.hobby-passport li { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; border: 1px solid #d8cebb; border-radius: 99px; font-size: 12px; }
+.hobby-passport li[data-stamped="true"] { border-color: #a7bba7; background: #ddebd9; color: #274530; }
+.hobby-passport button { border: 1px solid #303a30; background: #303a30; color: #fff; }
+.hobby-passport button:disabled { border-color: #c9c0b0; background: #eae4d8; color: #64594b; cursor: default; }
+.hobby-explorer :is(button, summary):focus-visible { outline: 2px solid #985333; outline-offset: 3px; }
 .hobby-explorer button { min-height: 40px; padding: 7px 13px; border-radius: 8px; font-size: 13px; font-weight: 700; }
 .hobby-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 12px; }
 .hobby-options { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -63,12 +103,17 @@
 [data-hobby="drive"][data-variant="1"] .hobby-art { background: linear-gradient(#1e2747, #665684 76%, #27233a 76%); }
 [data-hobby="drive"][data-variant="2"] .hobby-art { background: linear-gradient(#355d65, #8dbb98 76%, #305343 76%); }
 @media (prefers-reduced-motion: no-preference) {
+  .hobby-guide-hop { animation: hobby-guide-hop .48s ease-out both; }
+  .hobby-guide[data-cheer="true"] { animation: hobby-guide-cheer .65s ease-out; }
+  @keyframes hobby-guide-hop { 35% { transform: translateY(-12px) rotate(-9deg); } 72% { transform: translateY(2px) scaleY(.91); } }
+  @keyframes hobby-guide-cheer { 45% { box-shadow: 0 0 0 7px #efcb6890; } }
   .hobby-art { animation: hobby-art-enter .4s ease-out both; }
   @keyframes hobby-art-enter { from { opacity: .45; translate: 8px 0; } to { opacity: 1; translate: 0 0; } }
   [data-hobby="music"] .hobby-shape { animation: hobby-record-turn 12s linear infinite; }
   @keyframes hobby-record-turn { to { rotate: 360deg; } }
 }
 @media (max-width: 700px) {
+  .hobby-notes { grid-template-columns: 1fr; }
   .hobby-scene { grid-template-columns: 1fr; }
   .hobby-art { min-height: 210px; }
 }
