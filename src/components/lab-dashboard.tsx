@@ -80,6 +80,7 @@ export function LabDashboard() {
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
   const portraitStageRef = useRef<HTMLDivElement>(null);
+  const portraitFollowRef = useRef<HTMLDivElement>(null);
   const portraitFrameRef = useRef<HTMLDivElement>(null);
   const portraitReactionRef = useRef({ index: 0, animation: null as Animation | null });
   const stackRef = useRef<HTMLDivElement>(null);
@@ -117,6 +118,21 @@ export function LabDashboard() {
   }, []);
 
   useEffect(() => {
+    const stage = portraitStageRef.current;
+    if (!stage) return;
+    const updatePortraitDock = () => {
+      stage.toggleAttribute("data-portrait-docked", stage.getBoundingClientRect().bottom <= 0);
+    };
+    updatePortraitDock();
+    window.addEventListener("scroll", updatePortraitDock, { passive: true });
+    window.addEventListener("resize", updatePortraitDock);
+    return () => {
+      window.removeEventListener("scroll", updatePortraitDock);
+      window.removeEventListener("resize", updatePortraitDock);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!showPortraitVideo) return;
     const stage = portraitStageRef.current;
     if (!stage) return;
@@ -125,12 +141,13 @@ export function LabDashboard() {
 
     function followPortraitPointer(event: PointerEvent) {
       if (event.pointerType !== "mouse") return;
-      const bounds = target.getBoundingClientRect();
+      const docked = target.hasAttribute("data-portrait-docked");
+      const bounds = (docked ? portraitFollowRef.current ?? target : target).getBoundingClientRect();
       const x = event.clientX - bounds.left - bounds.width / 2;
       const y = event.clientY - bounds.top - bounds.height / 2;
       const distance = Math.max(bounds.width * .43, Math.hypot(x, y));
-      target.style.setProperty("--portrait-x", `${x / distance * 13}px`);
-      target.style.setProperty("--portrait-y", `${y / distance * 9}px`);
+      target.style.setProperty("--portrait-x", `${x / distance * (docked ? 4 : 13)}px`);
+      target.style.setProperty("--portrait-y", `${y / distance * (docked ? 3 : 9)}px`);
       target.style.setProperty("--portrait-tilt", `${x / distance * 5}deg`);
     }
 
@@ -245,7 +262,7 @@ export function LabDashboard() {
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
-          <div className="portrait-follow">
+          <div className="portrait-follow" ref={portraitFollowRef}>
             <div className="portrait-frame" ref={portraitFrameRef}>
               <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
               {showPortraitVideo && !portraitVideoFailed && (
