@@ -61,6 +61,25 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .stamp-role { left: 2%; bottom: 104px; width: 82px; height: 82px; background: #f4c26b; text-align: center; font-size: 8px; line-height: 1.5; transform: rotate(-10deg); }
 .portrait-caption { position: absolute; z-index: 2; bottom: 12px; left: 50%; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 222px; padding: 12px 18px; border: 1px solid #e0e6df; border-radius: 9px; background: rgba(250,252,248,.92); box-shadow: 0 9px 20px rgba(30,64,45,.06); transform: translateX(-50%); }
 .portrait-caption strong { color: #1e3328; font-size: 11px; }.portrait-caption span { color: #829087; font: 8px var(--mono); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-frame {
+    animation: profile-float 5s ease-in-out infinite;
+  }
+
+  .stamp-years {
+    animation: profile-float 6s ease-in-out -2s infinite;
+  }
+
+  .stamp-role {
+    animation: profile-float 7s ease-in-out -4s infinite;
+  }
+}
+
+@keyframes profile-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
 .proof-strip { display: grid; grid-template-columns: repeat(3, 1fr) 1.15fr; gap: 24px; padding: 27px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .proof-strip > div { min-height: 69px; display: flex; flex-direction: column; justify-content: center; }
 .proof-label { color: #86948c; font: 9px var(--mono); letter-spacing: .12em; margin-bottom: 7px; }
