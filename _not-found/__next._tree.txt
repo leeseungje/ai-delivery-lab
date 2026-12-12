@@ -1,5 +1,5 @@
-:HL["/ai-delivery-lab/_next/static/chunks/2x8z5ita1ihpz.css","style"]
+:HL["/ai-delivery-lab/_next/static/chunks/1a05qog2omaha.css","style"]
 :HL["/ai-delivery-lab/_next/static/chunks/2f2-3levxprt4.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"FT7uxLpVcxLN5MJGgH-dT","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"RYnmX8GB45AH403HP4DGE","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
