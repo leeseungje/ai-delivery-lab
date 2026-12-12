@@ -6,6 +6,17 @@ AI가 만든 결과를 그대로 반영하지 않고, 요구 분석·작업 계�
 
 **Live portfolio** · [Vercel](https://ai-delivery-lab.vercel.app) · [GitHub Pages](https://leeseungje.github.io/ai-delivery-lab/)
 
+## 공개 데모에서 해볼 일
+
+| 기능 | 입력 또는 조작 | 확인할 결과 |
+| --- | --- | --- |
+| [포트폴리오 꾸미기](https://ai-delivery-lab.vercel.app/#lab) | “배경은 라벤더, 글자색은 남색, 강조색은 민트로 하고 제목은 가운데로” | 색상과 배치가 적용됩니다. 이어서 글자색만 요청하면 기존 배경과 배치는 유지됩니다. |
+| [AI 캐릭터 만들기](https://ai-delivery-lab.vercel.app/#lab) | “노란 장화를 신은 닭을 만들어줘”를 입력하고 **AI 이미지 생성** 선택 | 생성된 정지 일러스트가 미리보기에 표시됩니다. |
+| [AI Delivery Lab](https://ai-delivery-lab.vercel.app/#delivery-review) | **Search**를 선택하면 검색 결과가 비었을 때의 예시 요청이 채워집니다. 편집 후 **파이프라인 실행**을 누릅니다. | 연결된 모델이 한국어로 작업 계획과 독립 리뷰를 반환합니다. 검증 항목은 실행할 테스트의 계획입니다. |
+| [대표 작업](https://ai-delivery-lab.vercel.app/#projects) | 카드에 포인터를 올리거나 **영상 보기**를 선택 | 선택한 프로젝트의 실제 사용 화면을 영상으로 확인할 수 있습니다. |
+
+포트폴리오 꾸미기는 현재 화면의 미리보기에만 적용됩니다. **원래대로**를 누르면 기본 설정을 복원합니다.
+
 ## What it demonstrates
 
 - Next.js App Router로 UI와 서버 API를 한 프로젝트에서 운영
@@ -20,13 +31,27 @@ AI가 만든 결과를 그대로 반영하지 않고, 요구 분석·작업 계�
 ## Architecture
 
 ```text
-Browser
-  ├─ Next.js portfolio UI
-  ├─ POST /api/runs ─ Zod request validation
-  │    ├─ Demo provider (default, no key)
-  │    └─ OpenAI-compatible provider (optional, server only)
-  └─ GET /api/openapi ─ Swagger UI at /api-docs
+Next.js portfolio
+  ├─ Appearance preview → browser interpreter → validated appearance patch
+  │                       └─ POST /api/customize → optional text model
+  ├─ Character preview  → built-in illustrations or POST /api/character-image
+  │                                                └─ Cloudflare Workers AI
+  ├─ Delivery Lab       → POST /api/runs → sample or two text-model calls
+  └─ Selected Work      → local video assets in public/previews/
 ```
+
+### 코드에서 찾아볼 곳
+
+| 경로 | 역할 |
+| --- | --- |
+| [lab-dashboard.tsx](src/components/lab-dashboard.tsx) | 포트폴리오 화면, 꾸미기 상태, 스크롤 프로필, 샘플 프로젝트와 리뷰 결과 |
+| [portfolio-appearance.ts](src/lib/portfolio-appearance.ts) | 꾸미기 입력·응답 스키마, 기본 설정, 한국어 브라우저 해석 |
+| [character-preview-lab.tsx](src/components/character-preview-lab.tsx) | 꾸미기 요청 제출, 캐릭터 예시와 생성 이미지 미리보기 |
+| [harness.ts](src/lib/harness.ts) | 텍스트 모델 선택, 작업 계획과 독립 리뷰, 한국어 응답 검증 |
+| [selected-work.tsx](src/components/selected-work.tsx) | 대표 작업 링크와 영상 선택, 입력 방식별 재생 |
+| [build-github-pages.mjs](scripts/build-github-pages.mjs) | 서버 전용 경로를 제외하는 정적 빌드 |
+
+프롬프트로 명시한 값 중 브라우저가 해석할 수 있는 필드는 모델 결과보다 우선합니다. 모델 연결이 실패해도 이미 해석한 필드는 적용되며, 화면에 적용 경로를 표시합니다. 응답의 변경 필드만 기존 상태에 합쳐서 후속 요청이 이전 설정을 초기화하지 않게 했습니다.
 
 ```text
 Requirement
@@ -94,7 +119,25 @@ pnpm test:e2e
 pnpm build
 ```
 
-The E2E suite covers the scroll-triggered roadmap, a complete demo run, API input validation, and the Swagger/OpenAPI contract.
+Playwright는 기본 리뷰 실행, 짧은 입력 거절, 스크롤 로드맵, Swagger 계약, 한국어 꾸미기와 복원, 영상의 포인터·키보드·터치 동작, 이미지 API의 입력 검증과 키 미설정 동작을 확인합니다. 실제 외부 모델 연결은 배포 환경에서 따로 검증합니다.
+
+### 배포 후 확인
+
+| 배포 | 확인 순서 |
+| --- | --- |
+| Vercel | 꾸미기와 초기화 → Search 예시로 한국어 리뷰와 테스트 계획 확인 → 이미지 사용이 설정된 경우 캐릭터 생성 |
+| GitHub Pages | `pnpm build:pages` 실행 후 `out/` 산출물 확인 → 브라우저 꾸미기와 캐릭터 예시 확인 → 프로젝트 영상 정상 로딩 확인 |
+
+Vercel에 등록한 환경 변수는 새 배포부터 적용됩니다. GitHub Pages는 저장소 경로 아래에 배포되므로 영상이나 프로필 이미지 경로를 추가할 때 `/ai-delivery-lab` 하위에서도 열리는지 확인합니다.
+
+### 자주 확인하는 오류
+
+| 증상 | 확인할 곳 |
+| --- | --- |
+| AI 이미지 생성 버튼이 비활성화됨 | Vercel 공개 주소인지 확인한 뒤 Cloudflare 환경 변수 세 개와 해당 변수가 적용된 배포를 확인합니다. |
+| 생성 API가 `429`를 반환함 | 응답 메시지를 확인하고 Groq 또는 Cloudflare 계정의 사용량을 확인합니다. |
+| 꾸미기의 일부만 적용됨 | 지원하는 설정인지 확인합니다. 브라우저 해석만 적용했다는 안내가 있으면 배포 환경의 텍스트 모델 연결도 확인합니다. |
+| 홈에서는 보이던 영상이 GitHub Pages에서 열리지 않음 | `public/previews/`에 파일이 포함됐는지와 브라우저 요청 URL의 기본 경로를 확인합니다. |
 
 ## API
 
@@ -102,6 +145,8 @@ The E2E suite covers the scroll-triggered roadmap, a complete demo run, API inpu
 | --- | --- | --- |
 | `GET` | `/api/health` | Service health |
 | `POST` | `/api/runs` | Analyze a sample request and return review/verification plans |
+| `POST` | `/api/customize` | Return validated appearance changes for a prompt and the current settings |
+| `POST` | `/api/character-image` | Return a JPEG for a character prompt when Workers AI is configured |
 | `GET` | `/api/openapi` | OpenAPI 3.0 specification |
 
 Example:

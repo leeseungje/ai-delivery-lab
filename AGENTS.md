@@ -18,8 +18,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Portfolio workflow
 
-- Use pnpm and check lint, TypeScript, Playwright, and the relevant build before publishing.
-- The Vercel build supports server routes. GitHub Pages exports the static portfolio. Update `scripts/build-github-pages.mjs` when adding a server-only route.
-- Keep Groq text requests and Cloudflare image requests separate. Store tokens in server environment variables and activate image generation only for a verified Workers Free account.
-- Use recordings from the actual public or local projects. Keep private material out of the clips and verify pointer, keyboard, touch, and reduced-motion behavior.
-- See [portfolio-delivery](skills/portfolio-delivery/SKILL.md) for the portfolio verification and release workflow.
+- Use pnpm. Check the working tree before editing and preserve changes already present. Run lint, TypeScript, the relevant Playwright cases, and the build for each affected deployment mode.
+- Vercel serves AI routes. GitHub Pages uses an export at `/ai-delivery-lab`. Include new server-only route handlers in `scripts/build-github-pages.mjs` and use the configured base path for public assets.
+- Appearance changes are partial updates. Keep the browser interpreter, API schema, model instructions, and CSS renderer aligned when extending the supported settings. Keep the browser-interpreted values authoritative when merging the model response.
+- Keep Groq text calls and Cloudflare image generation on the server. Image generation is enabled only after the operator confirms a Workers Free account. Keep credentials out of output, example requests, and the Git tree.
+- The Delivery Lab reports plans and independent review findings. Preserve the distinction between generating a test plan and executing a test.
+- Use recordings of the actual public or mock-data projects. Preserve keyboard, touch, and reduced-motion behavior when adjusting previews.
+- For change-specific checks and release verification, use [portfolio-delivery](skills/portfolio-delivery/SKILL.md).
