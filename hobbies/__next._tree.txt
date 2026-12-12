@@ -1,6 +1,6 @@
-:HL["/ai-delivery-lab/_next/static/chunks/123bg5vwacc5y.css","style"]
+:HL["/ai-delivery-lab/_next/static/chunks/31v_rlb6l807u.css","style"]
 :HL["/ai-delivery-lab/_next/static/chunks/2f2-3levxprt4.css","style"]
-:HL["/ai-delivery-lab/_next/static/chunks/197e2vjt63r9g.css","style"]
+:HL["/ai-delivery-lab/_next/static/chunks/2s152xexo8orc.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"hobbies","h":96,"c":"$Q2"}]]
-0:{"b":"XqmOld5QXMQL0C_AN2P6D","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Wjv3YUB9X1E7ahXCiWK5M","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
