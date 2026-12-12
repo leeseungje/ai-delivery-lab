@@ -20,6 +20,12 @@ export function hasModelCredentials() {
   return Boolean(process.env.LLM_API_KEY || process.env.OPENAI_API_KEY);
 }
 
+export class ModelRequestError extends Error {
+  constructor(readonly status: number, readonly code?: string) {
+    super(`LLM 요청이 실패했습니다. (${status})`);
+  }
+}
+
 export async function requestModel<T>(system: string, prompt: string, maxCompletionTokens?: number): Promise<T> {
   const apiKey = process.env.LLM_API_KEY || process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("LLM_API_KEY가 설정되지 않았습니다.");
@@ -46,7 +52,11 @@ export async function requestModel<T>(system: string, prompt: string, maxComplet
     cache: "no-store",
   });
 
-  if (!response.ok) throw new Error(`LLM 요청이 실패했습니다. (${response.status})`);
+  if (!response.ok) {
+    const failure = await response.json().catch(() => null) as { error?: { code?: unknown; type?: unknown } } | null;
+    const code = [failure?.error?.code, failure?.error?.type].find((value) => typeof value === "string");
+    throw new ModelRequestError(response.status, code);
+  }
   const payload = (await response.json()) as {
     choices?: Array<{ message?: { content?: string } }>;
   };
