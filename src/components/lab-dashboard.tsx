@@ -71,7 +71,6 @@ export function LabDashboard() {
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
   const [showPortraitVideo, setShowPortraitVideo] = useState(false);
   const [portraitVideoFailed, setPortraitVideoFailed] = useState(false);
-  const portraitVideoRef = useRef<HTMLVideoElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -157,15 +156,6 @@ export function LabDashboard() {
 
   const resultById = new Map(result?.stages.map((stage) => [stage.id, stage]));
 
-  function playPortraitFrom(seconds: number) {
-    const video = portraitVideoRef.current;
-    if (!video || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
-    video.currentTime = seconds;
-    void video.play().catch(() => {
-      // The browser may block playback until the visitor clicks.
-    });
-  }
-
   return (
     <main>
       <header className="topbar">
@@ -201,29 +191,17 @@ export function LabDashboard() {
           <div className="portrait-frame">
             <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 프로필 캐릭터" width={240} height={240} priority />
             {showPortraitVideo && !portraitVideoFailed && (
-              <>
-                <video
-                  ref={portraitVideoRef}
-                  className="portrait-video"
-                  src={`${siteBasePath}/profile-motion.mp4`}
-                  poster={`${siteBasePath}/profile-avatar.png`}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  aria-hidden="true"
-                  onError={() => setPortraitVideoFailed(true)}
-                />
-                <button
-                  className="portrait-action"
-                  type="button"
-                  aria-label="프로필 애니메이션 처음부터 보기"
-                  onPointerEnter={(event) => {
-                    if (event.pointerType === "mouse") playPortraitFrom(1.5);
-                  }}
-                  onClick={() => playPortraitFrom(0)}
-                />
-              </>
+              <video
+                className="portrait-video"
+                src={`${siteBasePath}/profile-motion.mp4`}
+                poster={`${siteBasePath}/profile-avatar.png`}
+                autoPlay
+                loop
+                muted
+                playsInline
+                aria-hidden="true"
+                onError={() => setPortraitVideoFailed(true)}
+              />
             )}
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
