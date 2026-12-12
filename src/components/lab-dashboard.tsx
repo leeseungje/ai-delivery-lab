@@ -69,15 +69,8 @@ export function LabDashboard() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [checkedRoadmap, setCheckedRoadmap] = useState<Set<string>>(() => new Set());
-  const portraitRef = useRef<HTMLButtonElement>(null);
+  const portraitRef = useRef<HTMLDivElement>(null);
   const stackRef = useRef<HTMLDivElement>(null);
-  const [smiling, setSmiling] = useState(false);
-
-  useEffect(() => {
-    if (!smiling) return;
-    const timeout = window.setTimeout(() => setSmiling(false), 1400);
-    return () => window.clearTimeout(timeout);
-  }, [smiling]);
 
   useEffect(() => {
     const stack = stackRef.current;
@@ -213,19 +206,11 @@ export function LabDashboard() {
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
           <div className="portrait-frame">
-            <button
-              className="portrait-character"
-              type="button"
-              ref={portraitRef}
-              aria-label="프로필 캐릭터 웃게 하기"
-              data-expression={smiling ? "smile" : undefined}
-              onClick={() => setSmiling(true)}
-            >
+            <div className="portrait-character" ref={portraitRef}>
               <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
               <span className="portrait-eye portrait-eye-left" aria-hidden="true" />
               <span className="portrait-eye portrait-eye-right" aria-hidden="true" />
-              <span className="portrait-smile" aria-hidden="true" />
-            </button>
+            </div>
           </div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
