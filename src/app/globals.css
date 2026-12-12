@@ -201,13 +201,40 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
 .stack-group + .stack-group { padding-left: 22px; border-left: 1px solid var(--line); }
 .stack-group-label { margin: 0 0 17px; color: #7d8c83; font: 9px var(--mono); letter-spacing: .11em; }
 .stack-items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.stack-item { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 9px 7px; border: 1px solid transparent; border-radius: 7px; transition: background .2s, border-color .2s, transform .2s; }
-.stack-item:hover { transform: translateY(-2px); border-color: #dce6dc; background: rgba(255,255,255,.7); }
+.stack-item { display: flex; min-width: 0; align-items: center; gap: 9px; padding: 9px 7px; border: 1px solid transparent; border-radius: 7px; }
 .stack-icon { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 7px; background: white; box-shadow: 0 2px 7px rgba(30,61,47,.07); }
 .stack-icon svg { width: 19px; height: 19px; color: #384b41; }
 .stack-icon svg rect { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .stack-icon svg path:not([fill]) { fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
 .stack-name { overflow: hidden; color: #42574b; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (hover: hover) and (pointer: fine) {
+  .stack-item:hover {
+    border-color: #becfaf;
+    background: #f7faef;
+    box-shadow: 0 8px 18px rgba(30, 61, 47, .12);
+  }
+
+  .stack-item:hover .stack-icon {
+    background: var(--mint);
+    box-shadow: 0 3px 8px rgba(30, 61, 47, .15);
+  }
+
+  .stack-item:hover .stack-name { color: var(--deep); }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .stack-item {
+    transition: translate .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .stack-icon {
+    transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease;
+  }
+
+  .stack-item:hover { translate: 0 -4px; }
+  .stack-item:hover .stack-icon { transform: rotate(-7deg) scale(1.08); }
+}
 .stack-brand-note { margin: 12px 0 0; color: #9aa49d; font-size: 8px; }
 .console-grid { display: grid; grid-template-columns: 1.05fr 1fr .92fr; gap: 13px; align-items: stretch; }
 .console-card { min-width: 0; border: 1px solid #dbe3dc; border-radius: 12px; background: #fbfcf9; padding: 20px; box-shadow: 0 8px 24px rgba(30,61,47,.035); }

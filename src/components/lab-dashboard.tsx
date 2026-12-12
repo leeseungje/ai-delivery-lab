@@ -231,13 +231,13 @@ export function LabDashboard() {
       <section className="stack-section wrap" id="stack" aria-labelledby="stack-title">
         <div className="section-heading stack-heading">
           <div><p className="eyebrow"><span>03</span> STACK</p><h2 id="stack-title">손에 익은 도구들</h2></div>
-          <p>실제 프로젝트와 데모에서 사용한 기술입니다.<br />아이콘에 마우스를 올리면 이름을 볼 수 있습니다.</p>
+          <p>실제 프로젝트와 데모에서 사용한 기술입니다.</p>
         </div>
         <div className="stack-groups">
           {stackGroups.map((group) => <section className="stack-group" aria-label={group.label} key={group.label}>
             <p className="stack-group-label">{group.label}</p>
             <ul className="stack-items">
-              {group.items.map((item) => <li className="stack-item" key={item.name} title={item.name}>
+              {group.items.map((item) => <li className="stack-item" key={item.name}>
                 <span className="stack-icon" aria-hidden="true">
                   {typeof item.icon === "string"
                     ? <svg viewBox="0 0 32 32" focusable="false"><rect x="3" y="5" width="26" height="22" rx="4" /><path d="M4 11h24M10 8h.01M14 8h.01M12 17h8M12 21h5" /></svg>
