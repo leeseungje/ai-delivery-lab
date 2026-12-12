@@ -53,8 +53,9 @@ function PortfolioCustomizer({ onApply }: { onApply: (appearance: Partial<Portfo
   return (
     <form className="character-lab-prompt portfolio-customizer" onSubmit={(event) => { event.preventDefault(); apply(prompt); }}>
       <h3>프롬프트로 포트폴리오 꾸미기</h3>
+      <p id="portfolio-prompt-hint">현재 데모는 색상 테마, 첫 화면 제목, 프로필 움직임을 바꿀 수 있습니다.</p>
       <label htmlFor="portfolio-prompt">이 페이지를 어떻게 바꿀까요?</label>
-      <textarea id="portfolio-prompt" rows={3} maxLength={250} value={prompt}
+      <textarea id="portfolio-prompt" rows={3} maxLength={250} value={prompt} aria-describedby="portfolio-prompt-hint"
         onChange={(event) => { setPrompt(event.target.value); setStatus(""); }} required />
       <div className="character-lab-examples" aria-label="페이지 꾸미기 예시">
         {appearanceExamples.map((example) => <button type="button" key={example.label} onClick={() => {

@@ -124,18 +124,49 @@ export function LabDashboard() {
 
   useEffect(() => {
     const stage = portraitStageRef.current;
-    if (!stage) return;
-    const updatePortraitDock = () => {
-      stage.toggleAttribute("data-portrait-docked", stage.getBoundingClientRect().bottom <= 0);
-    };
-    updatePortraitDock();
-    window.addEventListener("scroll", updatePortraitDock, { passive: true });
-    window.addEventListener("resize", updatePortraitDock);
+    const portrait = portraitFollowRef.current;
+    if (!stage || !portrait) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let frame: number | null = null;
+
+    function updatePortraitPosition() {
+      frame = null;
+      if (!stage || !portrait) return;
+      const bounds = stage.getBoundingClientRect();
+      const start = 28;
+      const progress = motion.matches && !appearance?.still
+        ? Math.max(0, Math.min(1, (start - bounds.top) / (bounds.height * .72)))
+        : Number(bounds.bottom <= 0);
+      stage.toggleAttribute("data-portrait-docked", progress > 0);
+      if (!progress) return;
+
+      const eased = progress * progress * (3 - 2 * progress);
+      const size = Math.max(58, Math.min(82, window.innerWidth * .08));
+      const startX = bounds.left + bounds.width / 2;
+      const startY = start + bounds.height / 2;
+      const endX = document.documentElement.clientWidth - 16 - size / 2;
+      const endY = window.innerHeight - 16 - size / 2;
+      stage.style.setProperty("--portrait-flight-x", `${startX + (endX - startX) * eased}px`);
+      stage.style.setProperty("--portrait-flight-y", `${startY + (endY - startY) * eased}px`);
+      stage.style.setProperty("--portrait-flight-progress", String(eased));
+      stage.style.setProperty("--portrait-flight-scale", String(1 + (size / portrait.offsetWidth - 1) * eased));
+    }
+
+    function schedulePortraitPosition() {
+      frame ??= window.requestAnimationFrame(updatePortraitPosition);
+    }
+
+    updatePortraitPosition();
+    window.addEventListener("scroll", schedulePortraitPosition, { passive: true });
+    window.addEventListener("resize", schedulePortraitPosition);
+    motion.addEventListener("change", schedulePortraitPosition);
     return () => {
-      window.removeEventListener("scroll", updatePortraitDock);
-      window.removeEventListener("resize", updatePortraitDock);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedulePortraitPosition);
+      window.removeEventListener("resize", schedulePortraitPosition);
+      motion.removeEventListener("change", schedulePortraitPosition);
     };
-  }, []);
+  }, [appearance?.still]);
 
   useEffect(() => {
     if (!portraitMotionEnabled) return;
@@ -273,7 +304,7 @@ export function LabDashboard() {
           <div className="profile-halo halo-one" /><div className="profile-halo halo-two" />
           <span className="profile-stamp stamp-years">17<small>YEARS</small></span>
           <span className="profile-stamp stamp-role">FRONTEND<br />ENGINEER</span>
-          <div className="portrait-follow" ref={portraitFollowRef}>
+          <div className="portrait-flight"><div className="portrait-follow" ref={portraitFollowRef}>
             <div className="portrait-frame" ref={portraitFrameRef}>
               <Image src={`${siteBasePath}/profile-avatar.png`} alt="이승제 GitHub 프로필 이미지" width={240} height={240} priority />
               {portraitMotionEnabled && !portraitVideoFailed && (
@@ -291,7 +322,7 @@ export function LabDashboard() {
               )}
               {portraitMotionEnabled && <button className="portrait-react" type="button" aria-label="프로필 캐릭터 움직이기" onClick={reactToPortraitClick} />}
             </div>
-          </div>
+          </div></div>
           <div className="portrait-caption"><strong>이승제</strong><span>Frontend engineer · AI workflow builder</span></div>
         </div>
       </section>

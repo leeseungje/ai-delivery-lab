@@ -96,19 +96,12 @@ button:focus-visible, a:focus-visible, select:focus-visible, textarea:focus-visi
   background: transparent;
 }
 .portrait-react:focus-visible { outline-offset: -4px; }
-[data-portrait-docked] .portrait-follow {
+[data-portrait-docked] .portrait-flight {
   position: fixed;
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  left: calc(var(--portrait-flight-x) - max(0px, env(safe-area-inset-right) - 16px) * var(--portrait-flight-progress));
+  top: calc(var(--portrait-flight-y) - max(0px, env(safe-area-inset-bottom) - 16px) * var(--portrait-flight-progress));
   z-index: 10;
-}
-[data-portrait-docked] .portrait-frame {
-  --portrait-padding: 3px;
-  width: clamp(58px, 8vw, 82px);
-  height: auto;
-  aspect-ratio: 1;
-  background: #f8fbf4;
-  box-shadow: 0 8px 22px rgba(40, 79, 56, .25);
+  transform: translate(-50%, -50%) scale(var(--portrait-flight-scale));
 }
 .profile-stamp { position: absolute; z-index: 2; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: var(--deep); background: var(--mint); box-shadow: 0 8px 18px rgba(40,75,53,.13); font: 700 13px var(--mono); }
 .stamp-years { top: 56px; right: 12%; width: 62px; height: 62px; flex-direction: column; font-size: 15px; transform: rotate(8deg); }
