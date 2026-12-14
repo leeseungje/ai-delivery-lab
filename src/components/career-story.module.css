@@ -10,25 +10,6 @@
   font-family: Inter, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
-.header {
-  position: sticky;
-  z-index: 20;
-  top: 0;
-  display: flex;
-  height: 72px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 max(30px, calc((100vw - 1240px) / 2));
-  border-bottom: 1px solid rgba(44, 58, 48, .1);
-  background: rgba(248, 246, 239, .88);
-  backdrop-filter: blur(16px);
-}
-
-.brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; font-size: 10px; font-weight: 750; letter-spacing: .1em; }
-.brand small { display: block; margin-top: 4px; color: #889083; font: 8px var(--mono, monospace); letter-spacing: .12em; }
-.brandMark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50% 50% 50% 6px; color: #fff8e7; background: #314b3b; font: 700 11px var(--mono, monospace); letter-spacing: -.08em; }
-.homeLink { display: inline-flex; align-items: center; gap: 9px; color: #516f56; font: 9px var(--mono, monospace); letter-spacing: .09em; text-decoration: none; }
-
 .hero {
   position: relative;
   display: flex;
@@ -129,7 +110,6 @@
 }
 
 @media (max-width: 640px) {
-  .header { height: 62px; padding: 0 16px; }.brand { font-size: 9px; }.brandMark { width: 31px; height: 31px; }.homeLink { font-size: 7px; }
   .hero { min-height: 570px; padding: 70px 23px 100px; }.hero::before { top: 11%; right: -24%; width: 83vw; }.hero::after { top: 19%; right: -7%; width: 64vw; }.heroKicker { font-size: 8px; }.hero h1 { font-size: clamp(39px, 11vw, 58px); }.hero > p { font-size: 12px; }.heroFoot { right: 22px; bottom: 25px; left: 22px; flex-wrap: wrap; font-size: 7px; }
   .journey { display: flex; width: calc(100% - 28px); flex-direction: column; gap: 4px; padding-top: 0; }
   .sceneSticky { top: 70px; z-index: 10; display: grid; grid-template-columns: minmax(0, 1fr) 125px; align-items: center; gap: 10px; padding: 7px 0; background: var(--paper); }
@@ -272,9 +252,7 @@
 .page[data-season="summer"] .pageWeatherBit { width: 3px !important; height: 3px !important; background: #fff7cf; box-shadow: 0 0 12px 4px rgba(255,242,172,.5); }
 .page[data-season="autumn"] .pageWeatherBit { border-radius: 85% 12% 85% 12%; background: #c97d4b; }
 .page[data-season="winter"] .pageWeatherBit { background: #fff; box-shadow: 0 0 9px rgba(255,255,255,.9); }
-.page > .header, .page > .hero, .page > .journey, .page > .footer { position: relative; z-index: 1; }
-.page > .header { position: sticky; }
-.header { background: color-mix(in srgb, var(--page-paper) 78%, white 22%); transition: background-color 1.1s ease; }
+.page > .hero, .page > .journey, .page > .footer { position: relative; z-index: 1; }
 .hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(340px, .88fr); align-items: center; gap: clamp(20px, 4vw, 64px); }
 .hero::before, .hero::after { content: none; }
 .heroCopy { position: relative; z-index: 2; max-width: 680px; }
@@ -310,7 +288,7 @@
   .heroWalker { width: 66%; left: 12%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .page, .header, .heroLandscape { transition-duration: .01ms !important; }
+  .page, .heroLandscape { transition-duration: .01ms !important; }
   .pageWeatherBit, .heroCloud, .heroWalker { animation: none !important; }
 }
 @media (prefers-reduced-motion: reduce) {

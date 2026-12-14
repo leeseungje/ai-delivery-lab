@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import Link from "next/link";
 import styles from "./history-top-hero.module.css";
 
 type Season = "spring" | "summer" | "autumn" | "winter";
@@ -130,6 +131,8 @@ export default function HistoryTopHero() {
         <div className={styles.particles} aria-hidden="true">
           {particles.map((particle, index) => <i key={index} className={styles.particle} style={particleStyle(particle)} />)}
         </div>
+
+        <Link className={styles.portfolioBack} href="/">← 포트폴리오</Link>
 
         <div className={styles.titlePanel}>
           <p className={styles.eyebrow}>SEUNGJE LEE · CAREER HISTORY</p>

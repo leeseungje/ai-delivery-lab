@@ -175,14 +175,6 @@ export function CareerStory() {
 
   return (
     <main className={styles.page} data-season={season} data-time={dayPhase}>
-      <header className={styles.header}>
-        <Link className={styles.brand} href="/" aria-label="포트폴리오 홈으로 이동">
-          <span className={styles.brandMark}>SL</span>
-          <span>SEUNGJE LEE <small>CAREER HISTORY</small></span>
-        </Link>
-        <Link className={styles.homeLink} href="/">PORTFOLIO <span aria-hidden="true">↗</span></Link>
-      </header>
-
       <HistoryTopHero />
 
       <section className={styles.journey} id="career" aria-label="경력 일대기">
