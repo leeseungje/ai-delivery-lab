@@ -1,0 +1,133 @@
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #d8e8e8;
+  font-family: Pretendard, system-ui, sans-serif;
+}
+.painting, .paintingLayer, .dayWash, .particles { position: absolute; inset: 0; }
+.painting { z-index: 0; overflow: hidden; }
+.paintingLayer {
+  left: -8%;
+  width: 116%;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+  transform: translateX(0);
+  transition: opacity 1.4s ease;
+  animation: landscape-drift 13s linear infinite;
+}
+.paintingLayer[data-active="true"] { opacity: 1; }
+.dayWash { z-index: 1; pointer-events: none; transition: background 1.2s ease; }
+.hero[data-daypart="morning"] .dayWash { background: linear-gradient(110deg, rgba(255,222,170,.18), transparent 62%); }
+.hero[data-daypart="day"] .dayWash { background: linear-gradient(180deg, rgba(255,249,207,.08), transparent 68%); }
+.hero[data-daypart="evening"] .dayWash { background: linear-gradient(115deg, rgba(255,155,90,.19), rgba(120,82,107,.08) 70%, transparent); }
+.hero[data-daypart="night"] .dayWash { background: linear-gradient(180deg, rgba(13,26,52,.26), rgba(25,40,62,.08) 64%, rgba(20,36,45,.19)); }
+.sun {
+  position: absolute;
+  z-index: 2;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff7cc 0%, #ffd66b 55%, rgba(255,190,80,0) 72%);
+  transition: left 2.2s ease, top 2.2s ease, opacity 1.2s ease;
+  pointer-events: none;
+}
+.moon {
+  position: absolute;
+  z-index: 2;
+  top: 12%;
+  right: 12%;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  border-radius: 50%;
+  opacity: 0;
+  background: radial-gradient(circle at 38% 36%, #fff, #dbe7f7 70%);
+  box-shadow: 0 0 42px 12px rgba(200,220,255,.45);
+  transition: opacity 1.2s ease;
+}
+.hero[data-daypart="night"] .moon { opacity: 1; }
+.rabbits { position: relative; width: 37px; height: 23px; border-radius: 55% 50% 45% 45%; opacity: .22; background: #52627b; filter: blur(.4px); }
+.rabbits::before, .rabbits::after { position: absolute; bottom: 13px; width: 7px; height: 18px; border-radius: 100% 100% 20% 20%; background: #52627b; content: ""; }
+.rabbits::before { left: 7px; rotate: -13deg; }
+.rabbits::after { left: 17px; rotate: 10deg; }
+.particles { z-index: 3; overflow: hidden; pointer-events: none; }
+.particle { position: absolute; display: block; border-radius: 50%; animation: seasonal-fall linear infinite; }
+.hero[data-season="spring"] .particle { background: rgba(255,183,213,.9); border-radius: 80% 0 80% 0; }
+.hero[data-season="summer"] .particle { background: rgba(255,240,170,.85); box-shadow: 0 0 12px 4px rgba(255,230,150,.65); }
+.hero[data-season="autumn"] .particle { background: rgba(198,93,33,.9); border-radius: 85% 12% 85% 12%; }
+.hero[data-season="winter"] .particle { background: rgba(255,255,255,.95); }
+.titlePanel {
+  position: absolute;
+  z-index: 7;
+  top: clamp(88px, 16vh, 160px);
+  left: clamp(20px, 6vw, 96px);
+  width: min(560px, calc(100% - 40px));
+  padding: 28px 32px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 20px;
+  color: #2b2118;
+  background: rgba(255,252,245,.72);
+  box-shadow: 0 18px 44px rgba(60,45,20,.16);
+  backdrop-filter: blur(10px);
+}
+.eyebrow { margin: 0 0 10px; color: #8a6d3b; font-size: 12px; font-weight: 700; letter-spacing: .22em; }
+.titlePanel h1 { margin: 0; font-size: clamp(30px, 4.4vw, 52px); font-weight: 800; letter-spacing: -.045em; line-height: 1.18; word-break: keep-all; }
+.subtitle { margin: 14px 0 0; color: #5a4a38; font-size: 16px; line-height: 1.6; }
+.seasonNow { margin: 16px 0 0; color: #8a6d3b; font-size: 13px; font-weight: 700; letter-spacing: .14em; }
+.hero[data-season="summer"] .seasonNow { color: #267352; }
+.hero[data-season="autumn"] .seasonNow { color: #a45132; }
+.hero[data-season="winter"] .titlePanel { color: #fff; background: rgba(25,35,51,.76); }
+.hero[data-season="winter"] .subtitle { color: #dce5ef; }
+.hero[data-season="winter"] .seasonNow { color: #c5d4ec; }
+.pagination { position: absolute; z-index: 8; top: clamp(16px, 4vh, 40px); right: clamp(16px, 4vw, 48px); display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: rgba(30,24,18,.42); backdrop-filter: blur(8px); }
+.dot { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; background: rgba(255,255,255,.45); cursor: pointer; transition: width .35s ease, background .35s ease; }
+.dot[aria-current="true"] { width: 28px; background: #fff; }
+.pageLabel { color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .12em; white-space: nowrap; }
+
+/* The 4×2 sprite frames are square. Clip the centered 198px frame to the
+   132×198 placement box instead of stretching the artwork vertically. */
+.person { position: fixed; z-index: 12; top: calc(72px + 88svh - 198px); right: clamp(120px, 16vw, 280px); width: 132px; height: 198px; pointer-events: none; }
+.person[data-enter="true"] { animation: enter-from-right 1s cubic-bezier(.2,.75,.25,1) both; }
+.personSprite { position: absolute; top: 0; left: -33px; display: block; width: 198px; height: 198px; background-position: 0 0; background-size: 400% 200%; background-repeat: no-repeat; animation: walk-frames .8s steps(1) infinite; }
+.personShadow { position: fixed; z-index: 11; top: calc(72px + 88svh - 8px); right: calc(clamp(120px, 16vw, 280px) + 18px); width: 96px; height: 18px; border-radius: 50%; background: rgba(40,30,15,.25); filter: blur(3px); pointer-events: none; }
+.dog { position: fixed; z-index: 13; top: calc(72px + 91svh - 84px); right: clamp(24px, 5vw, 72px); width: 128px; height: 84px; pointer-events: none; transition: opacity .3s ease; }
+.dog[data-enter="true"] { animation: enter-from-right .9s .3s cubic-bezier(.2,.75,.25,1) both; }
+.dogSprite { position: absolute; top: -24px; left: 0; display: block; width: 128px; height: 128px; background-position: 0 0; background-size: 400% 200%; background-repeat: no-repeat; animation: walk-frames .64s steps(1) infinite; }
+.dogShadow { position: fixed; z-index: 12; right: calc(clamp(24px, 5vw, 72px) + 14px); width: 100px; height: 15px; border-radius: 50%; background: rgba(40,30,15,.22); filter: blur(4px); pointer-events: none; transition: opacity .25s ease; }
+
+@keyframes landscape-drift { from { transform: translateX(-5%); } to { transform: translateX(5%); } }
+@keyframes enter-from-right { from { translate: 7vw 0; } to { translate: 0 0; } }
+@keyframes seasonal-fall { 0% { transform: translate3d(0,-4vh,0) rotate(0); opacity: 0; } 8% { opacity: 1; } 100% { transform: translate3d(var(--drift),104vh,0) rotate(320deg); opacity: .9; } }
+@keyframes walk-frames {
+  0% { background-position: 0% 0%; }
+  12.5% { background-position: 33.333% 0%; }
+  25% { background-position: 66.666% 0%; }
+  37.5% { background-position: 100% 0%; }
+  50% { background-position: 0% 100%; }
+  62.5% { background-position: 33.333% 100%; }
+  75% { background-position: 66.666% 100%; }
+  87.5% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+@media (max-width: 720px) {
+  .titlePanel { top: 84px; right: 16px; left: 16px; width: auto; padding: 20px; }
+  .titlePanel h1 { font-size: clamp(30px, 8vw, 42px); }
+  .subtitle { font-size: 14px; }
+  .person { top: calc(72px + 87svh - 168px); right: 108px; width: 112px; height: 168px; }
+  .personSprite { top: 0; left: -28px; width: 168px; height: 168px; }
+  .personShadow { top: calc(72px + 87svh - 8px); right: 122px; width: 70px; }
+  .dog { top: calc(72px + 90svh - 63px); right: 16px; width: 96px; height: 63px; }
+  .dogSprite { top: -17px; width: 96px; height: 96px; }
+  .dogShadow { top: calc(72px + 90svh - 7px); right: 28px; width: 74px; }
+  .pageLabel { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .particle, .personSprite, .dogSprite { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  .person, .dog { animation: none !important; translate: none !important; }
+}
