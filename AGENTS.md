@@ -15,3 +15,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Portfolio workflow
+
+- Use pnpm. Check the working tree before editing and preserve changes already present. Run lint, TypeScript, the relevant Playwright cases, and the build for each affected deployment mode.
+- Vercel serves AI routes. GitHub Pages uses an export at `/ai-delivery-lab`. Include new server-only route handlers in `scripts/build-github-pages.mjs` and use the configured base path for public assets.
+- Appearance changes are partial updates. Keep the browser interpreter, API schema, model instructions, and CSS renderer aligned when extending the supported settings. Keep the browser-interpreted values authoritative when merging the model response.
+- Keep Groq text calls and Cloudflare image generation on the server. Image generation is enabled only after the operator confirms a Workers Free account. Keep credentials out of output, example requests, and the Git tree.
+- The Delivery Lab reports plans and independent review findings. Preserve the distinction between generating a test plan and executing a test.
+- Use recordings of the actual public or mock-data projects. Preserve keyboard, touch, and reduced-motion behavior when adjusting previews.
+- For change-specific checks and release verification, use [portfolio-delivery](skills/portfolio-delivery/SKILL.md).
