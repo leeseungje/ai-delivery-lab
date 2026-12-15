@@ -13,7 +13,7 @@
     --bg:#eef4f3; --surface:#ffffff; --surface2:#e6f0ee; --ink:#16211f; --muted:#5c6f6c;
     --line:#d5e3e0; --teal:#0fb5ae; --teal-deep:#078e89; --coral:#e85a4f; --navy:#22305a;
     --yellow:#f2a81d; --violet:#6f61d6; --orange:#d9772a; --pink:#c74b8a;
-    --shadow:0 14px 34px rgba(19,40,38,.10); --radius:20px;
+    --shadow:0 14px 34px rgba(19,40,38,.10); --radius:var(--portfolio-radius,16px);
   }
   @media (prefers-color-scheme: dark){
     :scope{
@@ -29,7 +29,7 @@
     min-height:100vh;
   }
   :scope button{font-family:inherit; cursor:pointer; min-height:44px}
-  .hobby-wrap{max-width:1060px; margin:0 auto; padding:22px 18px 70px}
+  .hobby-wrap{max-width:var(--portfolio-container); margin:0 auto; padding:22px 18px 70px}
 
   /* ---------- Hero + guide ---------- */
   .hobby-hero{display:grid; grid-template-columns:1.12fr .88fr; gap:30px; align-items:center; padding:14px 0 6px}
@@ -74,8 +74,8 @@
 
   /* ---------- Tabs ---------- */
   .tabs{
-    position:sticky; top:10px; z-index:30; display:grid; grid-template-columns:repeat(6,1fr); gap:8px;
-    background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:8px;
+    position:sticky; top:68px; z-index:30; display:grid; grid-template-columns:repeat(6,1fr); gap:8px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--portfolio-radius,16px); padding:8px;
     box-shadow:var(--shadow); margin:28px 0 22px;
   }
   .tab{
@@ -96,8 +96,9 @@
   /* ---------- Panels ---------- */
   .panel{display:none}
   .panel.active{display:block; animation:panelIn .28s ease}
+  .panel, .panel-head, .closing { scroll-margin-top:88px; }
   .panel-head{margin:4px 0 20px; max-width:46em}
-  .panel-head h2{font-size:clamp(25px,4vw,34px); margin:0 0 9px; letter-spacing:-.02em; line-height:1.25}
+  .panel-head h2{font-size:var(--portfolio-section-title); margin:0 0 9px; letter-spacing:-.02em; line-height:1.25}
   .panel-head p{margin:0; color:var(--muted); line-height:1.7; font-size:15.5px}
   .accent-workout{color:var(--coral)} .accent-movie{color:var(--violet)} .accent-music{color:var(--teal-deep)}
   .accent-drive{color:var(--navy)} .accent-travel{color:var(--orange)} .accent-game{color:var(--pink)}
@@ -127,7 +128,7 @@
   /* expandable detail cards */
   .details-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
   .detail{
-    background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:20px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--portfolio-radius,16px); padding:20px;
     box-shadow:var(--shadow); text-align:left; width:100%; color:var(--ink);
     transition:transform .16s ease, border-color .16s ease;
   }
@@ -160,7 +161,7 @@
     .panel.active{animation:none}
     }
 
-.hobby-home {display:inline-block; margin-bottom:14px; color:var(--muted); font-size:13px; font-weight:700;}
+  .hobby-home {display:inline-block; margin-bottom:14px; color:var(--muted); font-size:13px; font-weight:700;}
 .detail summary {display:block; list-style:none; cursor:pointer;}
 .detail summary::-webkit-details-marker {display:none;}
 .detail:not([open]) .d-toggle span:last-child, .detail[open] .d-toggle span:first-child {display:none;}

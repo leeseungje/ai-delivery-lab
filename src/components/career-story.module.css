@@ -33,7 +33,7 @@
 .heroFoot { position: absolute; right: max(30px, calc((100vw - 1160px) / 2)); bottom: 33px; display: flex; align-items: center; gap: 12px; color: #8a9083; font: 9px var(--mono, monospace); letter-spacing: .1em; }
 .heroFoot span { width: 25px; height: 1px; background: #b9c2b2; }
 
-.journey { display: grid; width: min(1320px, calc(100% - 64px)); grid-template-columns: minmax(320px, .84fr) minmax(0, 1.16fr); gap: clamp(35px, 7vw, 105px); margin: 0 auto; padding: 20px 0 80px; }
+.journey { display: grid; width: min(1200px, calc(100% - 64px)); grid-template-columns: minmax(320px, .84fr) minmax(0, 1.16fr); gap: clamp(35px, 7vw, 105px); margin: 0 auto; padding: 20px 0 80px; }
 .sceneColumn { min-width: 0; }
 .sceneSticky { position: sticky; top: 94px; }
 .scene { position: relative; height: min(710px, calc(100svh - 130px)); min-height: 550px; overflow: hidden; border: 1px solid rgba(80, 92, 72, .18); border-radius: 28px; isolation: isolate; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 56%, var(--ground)); transition: background 1s ease; }
@@ -87,7 +87,7 @@
 .chapterRail::before { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; content: ""; background: #d7d9ca; }
 .chapterRail span { z-index: 1; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #c9ccbc; border-radius: 50%; color: #828678; background: var(--paper); font: 9px var(--mono, monospace); transition: color .35s, border-color .35s, background .35s, transform .35s; }
 .chapterActive .chapterRail span { transform: scale(1.12); border-color: #536f55; color: #fff9ec; background: #536f55; }
-.chapterCard { position: relative; overflow: hidden; padding: clamp(27px, 4vw, 46px); border: 1px solid rgba(78, 90, 71, .13); border-radius: 19px; background: rgba(255, 254, 248, .8); box-shadow: 0 12px 40px rgba(52, 64, 44, .035); opacity: .72; transform: translateY(9px); transition: opacity .5s, transform .6s, border-color .5s, box-shadow .5s; }
+.chapterCard { position: relative; overflow: hidden; padding: clamp(27px, 4vw, 46px); border: 1px solid rgba(78, 90, 71, .13); border-radius: 16px; background: rgba(255, 254, 248, .8); box-shadow: 0 12px 40px rgba(52, 64, 44, .035); opacity: .72; transform: translateY(9px); transition: opacity .5s, transform .6s, border-color .5s, box-shadow .5s; }
 .chapterActive .chapterCard { opacity: 1; transform: translateY(0); border-color: rgba(78, 108, 78, .38); box-shadow: 0 19px 48px rgba(52, 64, 44, .08); }
 .chapterCard::after { position: absolute; top: -60px; right: -38px; width: 155px; height: 155px; content: ""; border: 1px solid rgba(104, 127, 87, .1); border-radius: 50%; box-shadow: 0 0 0 20px rgba(104, 127, 87, .035), 0 0 0 40px rgba(104, 127, 87, .025); pointer-events: none; }
 .chapterTop { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #83887c; font: 9px var(--mono, monospace); letter-spacing: .06em; }
@@ -101,8 +101,14 @@
 .chapterCard li { padding: 7px 10px; border: 1px solid #dfe2d5; border-radius: 5px; color: #687466; background: rgba(250, 250, 242, .7); font-size: 9px; }
 .nextMarker { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin-top: 30px; padding-top: 15px; border-top: 1px solid #e6e6dc; color: #929487; font: 8px var(--mono, monospace); letter-spacing: .07em; }
 .nextMarker span { color: #638064; font-size: 13px; }
-.footer { display: flex; align-items: end; justify-content: space-between; gap: 25px; width: min(1160px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 65px; border-top: 1px solid #dedfd4; }
+.footer { display: flex; align-items: end; justify-content: space-between; gap: 25px; width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 65px; border-top: 1px solid #dedfd4; }
 .footer p { margin: 0; color: #667064; font-size: 12px; line-height: 1.9; }.footer a { display: inline-flex; align-items: center; gap: 13px; color: #466b52; font-size: 11px; font-weight: 650; text-decoration: none; }
+.sceneDog { position: absolute; z-index: 5; right: 12%; bottom: 7%; width: 78px; height: 54px; pointer-events: none; }
+.sceneDog::after, .endingDog::after { position: absolute; z-index: -1; right: 13%; bottom: 2%; left: 13%; height: 7px; content: ""; border-radius: 50%; background: rgba(32,42,34,.3); filter: blur(4px); }
+.sceneDog span, .endingDog span { position: absolute; top: -18px; left: 0; display: block; width: 78px; height: 78px; background-position: 0 0; background-size: 400% 200%; background-repeat: no-repeat; animation: career-dog-walk .72s steps(1) infinite; filter: drop-shadow(0 5px 4px rgba(32,42,34,.2)); }
+.endingDog { position: relative; flex: 0 0 92px; height: 62px; }
+.endingDog span { top: -8px; width: 64px; height: 64px; }
+@keyframes career-dog-walk { 0%, 100% { background-position: 0 0; } 25% { background-position: 33.333% 0; } 50% { background-position: 66.666% 0; } 75% { background-position: 100% 0; } }
 
 @media (max-width: 900px) {
   .hero { min-height: 570px; }.hero::before { right: -9%; width: 55vw; }.journey { grid-template-columns: minmax(265px, .7fr) minmax(0, 1.3fr); gap: 28px; width: calc(100% - 42px); }
@@ -616,6 +622,18 @@
 .page[data-time="night"] .seasonLegend span { color: #d8e1d7; }
 .page[data-time="night"] .seasonLegend strong { color: #f6f4e9; }
 .page[data-time="night"] .seasonLegend small { color: #ccd7cc; }
+.page[data-time="night"] .footer { border-color: rgba(215,226,222,.22); }
+.page[data-time="night"] .footer p { color: #d4dee4; }
+.page[data-time="night"] .footer a { color: #c7d2e0; }
+
+@media (max-width: 640px) {
+  .sceneDog { right: 8%; bottom: 8%; scale: .78; transform-origin: bottom right; }
+  .endingDog { flex-basis: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sceneDog span, .endingDog span { animation: none; }
+}
 
 /* A tiny moon rabbit pair pounding rice cake, visible only at night */
 .moonRabbits { position: absolute; z-index: 4; top: 12%; right: 17%; width: clamp(92px, 9vw, 126px); aspect-ratio: 1.45; opacity: 0; transform: translateY(8px) scale(.9); transition: opacity 2s ease, transform 2s ease; filter: drop-shadow(0 7px 8px rgba(20,28,41,.2)); pointer-events: none; }

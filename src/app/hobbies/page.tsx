@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HobbyScenes } from "@/components/hobby-scenes";
+import { PortfolioHeader } from "@/components/portfolio-header";
 import "./hobbies.css";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export default function HobbiesPage() {
   return (
     <main className="hobbies-page">
+      <PortfolioHeader current="hobbies" />
       <HobbyScenes />
     </main>
   );

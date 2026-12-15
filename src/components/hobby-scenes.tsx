@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { HobbyPanels, type HobbyId } from "./hobby-panels";
 
@@ -91,7 +90,6 @@ export function HobbyScenes() {
 
   return (
     <div className="hobby-wrap">
-      <Link className="hobby-home" href="/">← 포트폴리오</Link>
       <header className="hobby-hero">
         <div>
       <h1>일 밖에서는,<br /><em>이렇게</em> 쉬고 움직여요</h1>

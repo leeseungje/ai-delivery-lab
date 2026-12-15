@@ -23,6 +23,7 @@ import { CharacterPreviewLab } from "./character-preview-lab";
 import { SelectedWork, workTourOptions } from "./selected-work";
 import type { WorkTour } from "./selected-work";
 import { defaultAppearance, portfolioCopy } from "@/lib/portfolio-appearance";
+import { PortfolioHeader } from "./portfolio-header";
 
 type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: string };
 
@@ -127,6 +128,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
   const portraitGuideRef = useRef<HTMLElement>(null);
   const portraitButtonRef = useRef<HTMLButtonElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [guideMessageVisible, setGuideMessageVisible] = useState(false);
   const [guideImage, setGuideImage] = useState("");
   const [guideStatus, setGuideStatus] = useState<{ section: GuideSection | null; sleepy: boolean }>({ section: null, sleepy: false });
   const [workTour, setWorkTour] = useState<WorkTour | null>(null);
@@ -266,11 +268,15 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
     const sections = guideSectionIds.map((id) => ({ id, element: document.getElementById(id) }));
     let current: GuideSection | null = null;
     let idleTimer: number | undefined;
+    let messageTimer: number | undefined;
     let frame: number | undefined;
 
     function wakeGuide() {
       window.clearTimeout(idleTimer);
+      window.clearTimeout(messageTimer);
+      setGuideMessageVisible(true);
       setGuideStatus({ section: current, sleepy: false });
+      messageTimer = window.setTimeout(() => setGuideMessageVisible(false), 4_000);
       if (current && current !== "approach") {
         idleTimer = window.setTimeout(() => setGuideStatus({ section: current, sleepy: true }), 12_000);
       }
@@ -295,10 +301,29 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
     return () => {
       if (frame !== undefined) window.cancelAnimationFrame(frame);
       window.clearTimeout(idleTimer);
+      window.clearTimeout(messageTimer);
       window.removeEventListener("scroll", scheduleSectionCheck);
       window.removeEventListener("resize", scheduleSectionCheck);
       button?.removeEventListener("click", wakeGuide);
     };
+  }, []);
+
+  useEffect(() => {
+    const stage = portraitStageRef.current;
+    const targets = ["#portfolio-home .footer", "#lab", "#work-preview"]
+      .map((selector) => document.querySelector<HTMLElement>(selector))
+      .filter((element): element is HTMLElement => Boolean(element));
+    if (!stage || !targets.length || !("IntersectionObserver" in window)) return;
+    const visibleTargets = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleTargets.add(entry.target);
+        else visibleTargets.delete(entry.target);
+      });
+      stage.toggleAttribute("data-portrait-obstructed", visibleTargets.size > 0);
+    }, { threshold: 0.03 });
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -388,22 +413,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
         ...getAccentStyles(appearance.accent),
         "--portfolio-text": appearance.textColor || undefined,
       } as CSSProperties}>
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="AI Delivery Lab 홈">
-          <span className="brand-mark">SL</span>
-          <span className="brand-name">SEUNGJE LEE <small> / FRONTEND ENGINEER</small></span>
-        </Link>
-        <nav className="topnav" aria-label="주요 메뉴">
-          <a href="#projects">Work</a>
-          <a href="#roadmap">Roadmap</a>
-          <a href="#stack">Stack</a>
-          <a href="#approach">Approach</a>
-          <Link href="/history">History</Link>
-          <Link href="/hobbies">취미</Link>
-          <Link href="/api-docs">API docs <span aria-hidden="true">↗</span></Link>
-        </nav>
-        <a className="top-status github-link" href="https://github.com/leeseungje" target="_blank" rel="noreferrer"><i /> GITHUB <span aria-hidden="true">↗</span></a>
-      </header>
+      <PortfolioHeader current="home" />
 
       <section className="hero wrap" id="about">
         <div className="hero-copy">
@@ -446,7 +456,7 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
                 }} />
             </div>
           </div></div>
-          {!guideOpen && guideStatus.section && (
+          {!guideOpen && guideStatus.section && guideMessageVisible && (
             <p className="portrait-guide-message" role="status" key={guideStatus.section}>
               {guideStatus.sleepy ? "잠깐 졸고 있어요. 누르면 깨어나요!" : guideMessages[guideStatus.section]}
             </p>

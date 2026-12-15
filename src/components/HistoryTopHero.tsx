@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import Link from "next/link";
 import styles from "./history-top-hero.module.css";
+import type { Season } from "@/data/career";
 
-type Season = "spring" | "summer" | "autumn" | "winter";
 type Daypart = "morning" | "day" | "evening" | "night";
 
 const seasons: Season[] = ["spring", "summer", "autumn", "winter"];
@@ -23,9 +22,9 @@ const PERSON_BOX_HEIGHT = 198;
 const DOG_FRAME = 128;
 const DOG_BOX_HEIGHT = 84;
 
-export default function HistoryTopHero() {
+export default function HistoryTopHero({ season, onSeasonChange }: { season: Season; onSeasonChange: (season: Season) => void }) {
   const heroRef = useRef<HTMLElement>(null);
-  const [seasonIndex, setSeasonIndex] = useState(0);
+  const seasonIndex = seasons.indexOf(season);
   const [walkerTop, setWalkerTop] = useState<number | null>(null);
   const [walkerLeft, setWalkerLeft] = useState<number | null>(null);
   const [walkerScale, setWalkerScale] = useState(1);
@@ -35,7 +34,6 @@ export default function HistoryTopHero() {
   const [mobileLayout, setMobileLayout] = useState(false);
   const personHeight = mobileLayout ? 168 : PERSON_BOX_HEIGHT;
   const dogHeight = mobileLayout ? 63 : DOG_BOX_HEIGHT;
-  const season = seasons[seasonIndex];
   const daypart = dayparts[season];
   const particles = useMemo(() => Array.from({ length: 36 }, (_, i) => ({
     left: (i * 37) % 100,
@@ -44,11 +42,6 @@ export default function HistoryTopHero() {
     size: 5 + (i % 4) * 2,
     drift: ((i % 7) - 3) * 18,
   })), []);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => setSeasonIndex((value) => (value + 1) % seasons.length), 6500);
-    return () => window.clearInterval(timer);
-  }, []);
 
   useEffect(() => {
     let initialPosition = true;
@@ -132,8 +125,6 @@ export default function HistoryTopHero() {
           {particles.map((particle, index) => <i key={index} className={styles.particle} style={particleStyle(particle)} />)}
         </div>
 
-        <Link className={styles.portfolioBack} href="/">← 포트폴리오</Link>
-
         <div className={styles.titlePanel}>
           <p className={styles.eyebrow}>SEUNGJE LEE · CAREER HISTORY</p>
           <h1>걸어온 시간이 지금의 나를 만들었습니다</h1>
@@ -143,7 +134,7 @@ export default function HistoryTopHero() {
 
         <nav className={styles.pagination} aria-label="계절 선택">
           {seasons.map((item, index) => (
-            <button key={item} type="button" className={styles.dot} aria-label={labels[item]} aria-current={index === seasonIndex ? "true" : "false"} onClick={() => setSeasonIndex(index)} />
+            <button key={item} type="button" className={styles.dot} aria-label={labels[item]} aria-current={index === seasonIndex ? "true" : "false"} onClick={() => onSeasonChange(item)} />
           ))}
           <span className={styles.pageLabel}>{seasonIndex + 1} / 4 · {labels[season]}</span>
         </nav>
