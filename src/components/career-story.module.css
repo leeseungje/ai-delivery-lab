@@ -103,12 +103,6 @@
 .nextMarker span { color: #638064; font-size: 13px; }
 .footer { display: flex; align-items: end; justify-content: space-between; gap: 25px; width: min(1200px, calc(100% - 64px)); margin: 0 auto; padding: 32px 0 65px; border-top: 1px solid #dedfd4; }
 .footer p { margin: 0; color: #667064; font-size: 12px; line-height: 1.9; }.footer a { display: inline-flex; align-items: center; gap: 13px; color: #466b52; font-size: 11px; font-weight: 650; text-decoration: none; }
-.sceneDog { position: absolute; z-index: 5; right: 12%; bottom: 7%; width: 78px; height: 54px; pointer-events: none; }
-.sceneDog::after, .endingDog::after { position: absolute; z-index: -1; right: 13%; bottom: 2%; left: 13%; height: 7px; content: ""; border-radius: 50%; background: rgba(32,42,34,.3); filter: blur(4px); }
-.sceneDog span, .endingDog span { position: absolute; top: -18px; left: 0; display: block; width: 78px; height: 78px; background-position: 0 0; background-size: 400% 200%; background-repeat: no-repeat; animation: career-dog-walk .72s steps(1) infinite; filter: drop-shadow(0 5px 4px rgba(32,42,34,.2)); }
-.endingDog { position: relative; flex: 0 0 92px; height: 62px; }
-.endingDog span { top: -8px; width: 64px; height: 64px; }
-@keyframes career-dog-walk { 0%, 100% { background-position: 0 0; } 25% { background-position: 33.333% 0; } 50% { background-position: 66.666% 0; } 75% { background-position: 100% 0; } }
 
 @media (max-width: 900px) {
   .hero { min-height: 570px; }.hero::before { right: -9%; width: 55vw; }.journey { grid-template-columns: minmax(265px, .7fr) minmax(0, 1.3fr); gap: 28px; width: calc(100% - 42px); }
@@ -625,15 +619,6 @@
 .page[data-time="night"] .footer { border-color: rgba(215,226,222,.22); }
 .page[data-time="night"] .footer p { color: #d4dee4; }
 .page[data-time="night"] .footer a { color: #c7d2e0; }
-
-@media (max-width: 640px) {
-  .sceneDog { right: 8%; bottom: 8%; scale: .78; transform-origin: bottom right; }
-  .endingDog { flex-basis: 72px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sceneDog span, .endingDog span { animation: none; }
-}
 
 /* A tiny moon rabbit pair pounding rice cake, visible only at night */
 .moonRabbits { position: absolute; z-index: 4; top: 12%; right: 17%; width: clamp(92px, 9vw, 126px); aspect-ratio: 1.45; opacity: 0; transform: translateY(8px) scale(.9); transition: opacity 2s ease, transform 2s ease; filter: drop-shadow(0 7px 8px rgba(20,28,41,.2)); pointer-events: none; }

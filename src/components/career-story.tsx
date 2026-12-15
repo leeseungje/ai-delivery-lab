@@ -55,7 +55,6 @@ function SeasonScene({ season, activeIndex, playing, scrollProgress, dayPhase }:
         </div>
       </div>
       <div className={styles.hills} aria-hidden="true"><span /><span /><span /></div>
-      <div className={styles.sceneDog} aria-hidden="true"><span style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/career-seasons/dog-follow-walk8.png)` }} /></div>
       <div className={styles.sceneHeading}>
         <span className={styles.seasonLabel}>{meta.name} · {season.toUpperCase()}</span>
         <strong>{meta.weather}</strong>
@@ -215,7 +214,6 @@ export function CareerStory() {
       </section>
 
       <footer className={styles.footer}>
-        <div className={styles.endingDog} aria-hidden="true"><span style={{ backgroundImage: `url(${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/career-seasons/dog-follow-walk8.png)` }} /></div>
         <p>처음에는 한 페이지의 UI를 만들었습니다.<br />지금은 서비스가 오래 잘 쓰이도록 화면과 개발 흐름을 함께 살핍니다.</p>
         <Link href="/">포트폴리오 홈으로 돌아가기 <span aria-hidden="true">↗</span></Link>
       </footer>
