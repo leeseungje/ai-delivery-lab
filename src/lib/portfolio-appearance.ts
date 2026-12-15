@@ -26,7 +26,7 @@ export type PortfolioAppearance = z.infer<typeof appearanceSchema>;
 export const portfolioCopy = {
   headlineStart: "복잡한 화면을 정리하고,",
   headlineEnd: "개발 흐름을 설계합니다.",
-  intro: "안녕하세요, 이승제입니다. 오래된 서비스는 다음 구조로 옮기고, 반복되는 개발 과정은 자동화해 왔습니다. AI에 일을 맡길 때도 완료 기준과 검증은 직접 챙깁니다.",
+  intro: "웹디자인과 UI 개발로 시작해 게임 서비스와 사내 포털까지, 화면을 실제 제품으로 만드는 일을 해왔습니다. 지금은 서비스 구조와 개발 흐름까지 함께 살핍니다.",
 } as const;
 export const defaultAppearance: PortfolioAppearance = {
   palette: "mint",

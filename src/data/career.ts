@@ -78,9 +78,9 @@ export const careerEntries: CareerEntry[] = [
     period: "2020.11 — 재직 중",
     startMonth: 11,
     role: "엔터프라이즈 포털개발팀 · FE 개발",
-    headline: "화면 개발에서 서비스 구조와 개발 흐름까지",
-    description: "사내 포털 서비스를 개발·운영하며 React와 TypeScript 기반 FE, Next.js 전환, API 연동과 레거시 개선을 맡아 왔습니다. 최근에는 AI 구현·독립 리뷰·검증 흐름도 직접 설계해 적용하고 있습니다.",
-    highlights: ["사내 포털 FE 개발·운영", "서비스 현대화·AI 개발 흐름 설계"],
+    headline: "사내 포털을 고치고, 개발 흐름까지 바꾸다",
+    description: "Portal개발실 FE로 사내 업무 포털의 리-아키텍처링과 다법인 확장, 구형 웹 화면의 Next.js 통합을 맡았습니다. 화면 구현뿐 아니라 API 경계와 이전 범위를 정하고 구현·검증까지 책임졌습니다. 2026년에는 담당 FE 개발 전반에 AI를 적용해 반복 작업은 맡기고 완료 기준과 결과 검증은 직접 챙겼습니다.",
+    highlights: ["복지·업무지원 FE 8개 메뉴 단독 담당", "v2 API 약 110개 BFF 전환 · 직접 호출 0건", "구형 화면 11개 Next.js 모노레포 통합"],
   },
 ];
 

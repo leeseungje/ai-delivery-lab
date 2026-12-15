@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 const projects = [
@@ -53,8 +54,8 @@ export function SelectedWork({ tour, onTourChange }: { tour: WorkTour | null; on
   return (
     <section className="work-section wrap" id="projects">
       <div className="section-heading">
-        <div><p className="eyebrow"><span>04</span> SELECTED WORK</p><h2>제가 만든 작업들</h2></div>
-        <p>프로젝트를 고르면 실제로 어떻게 쓰는지 영상으로 볼 수 있어요.</p>
+        <div><p className="eyebrow"><span>04</span> PERSONAL PROJECTS</p><h2>직접 만든 데모</h2></div>
+        <p>아래는 개인 프로젝트입니다. 실무에서 맡은 범위와 결과는 <Link href="/history">경력 페이지</Link>에 정리했습니다.</p>
       </div>
       <div className="work-showcase">
         <div className="work-grid">

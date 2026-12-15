@@ -29,22 +29,22 @@ type StackItem = { name: string; icon: SimpleIcon | "playwright"; description: s
 
 const stackGroups: { label: string; items: StackItem[] }[] = [
   { label: "FRONTEND", items: [
-    { name: "Next.js", icon: siNextdotjs, description: "화면 라우팅과 서버 API를 구성하고, 포트폴리오를 정적 사이트로 배포합니다." },
-    { name: "React", icon: siReact, description: "화면을 재사용 가능한 컴포넌트로 나누고, 입력과 실행 결과에 따라 UI를 갱신합니다." },
-    { name: "TypeScript", icon: siTypescript, description: "컴포넌트와 API가 주고받는 데이터의 타입을 정의해 개발 중 오류를 발견합니다." },
-    { name: "Tailwind CSS", icon: siTailwindcss, description: "유틸리티 클래스로 간격, 색상, 반응형 레이아웃을 구성합니다." },
+    { name: "Next.js", icon: siNextdotjs, description: "레거시 화면을 모노레포로 옮기고 라우트별 화면을 정리하는 데 사용했습니다." },
+    { name: "React", icon: siReact, description: "신청·조회·검색처럼 상태와 예외가 다른 화면을 재사용 가능한 UI 단위로 나눴습니다." },
+    { name: "TypeScript", icon: siTypescript, description: "API 계약과 화면 데이터의 경계를 명시해 연동 과정에서 생기는 누락을 줄였습니다." },
+    { name: "Tailwind CSS", icon: siTailwindcss, description: "반응형 화면에서 간격과 상태별 스타일을 일관되게 유지하는 데 활용합니다." },
   ] },
   { label: "API & TOOLING", items: [
-    { name: "Node.js", icon: siNodedotjs, description: "서버 API를 실행하고, 정적 사이트 빌드 같은 반복 작업을 스크립트로 처리합니다." },
-    { name: "OpenAPI", icon: siOpenapiinitiative, description: "API 요청과 응답 형식을 명세하고, Swagger UI에서 계약을 확인합니다." },
-    { name: "Zod", icon: siZod, description: "요청과 응답이 정의한 형식에 맞는지 실행 중에 검증합니다." },
-    { name: "GitHub", icon: siGithub, description: "코드와 변경 이력을 관리하고 GitHub Pages로 포트폴리오를 공개합니다." },
+    { name: "Node.js", icon: siNodedotjs, description: "구형 Node·React 프로젝트의 런타임과 빌드 차이를 파악해 Next.js 이관 범위를 정했습니다." },
+    { name: "OpenAPI", icon: siOpenapiinitiative, description: "BE Swagger에서 요청·응답 계약을 읽고 FE가 처리할 데이터 형태를 정리했습니다." },
+    { name: "Zod", icon: siZod, description: "API 계약을 런타임에서도 검사하도록 스키마를 만들고 전환 누락을 확인했습니다." },
+    { name: "GitHub", icon: siGithub, description: "PR·CI 결과를 검토하고 변경 코드가 배포 대상에 포함됐는지 확인하는 데 씁니다." },
   ] },
   { label: "QUALITY & OPS", items: [
-    { name: "Playwright", icon: "playwright", description: "브라우저에서 입력부터 실행 결과까지 사용자 흐름을 자동으로 검증합니다." },
-    { name: "Vitest", icon: siVitest, description: "Dokkaebi Poker의 족보 판정과 점수 계산 같은 규칙을 단위 테스트합니다." },
-    { name: "Grafana", icon: siGrafana, description: "운영 지표를 대시보드로 확인하고 평소와 다른 변화를 살펴봅니다." },
-    { name: "Lighthouse", icon: siLighthouse, description: "페이지의 성능과 접근성을 점검하고 개선할 항목을 찾습니다." },
+    { name: "Playwright", icon: "playwright", description: "기획 조건을 브라우저 흐름으로 확인하고 화면 입력부터 결과까지 재현합니다." },
+    { name: "Vitest", icon: siVitest, description: "Dokkaebi Poker의 족보 판정과 점수 계산을 UI와 분리해 검증했습니다." },
+    { name: "Grafana", icon: siGrafana, description: "5xx와 응답 지연을 살펴 FE·BE 조치 대상을 나누고 수정 결과를 확인했습니다." },
+    { name: "Lighthouse", icon: siLighthouse, description: "메인 화면 점수를 77→91로 개선하고 WorkLife 28개 화면 평균 98.0점을 확인했습니다." },
   ] },
 ];
 
@@ -487,10 +487,10 @@ export function LabDashboard({ aiCustomization, aiImages }: { aiCustomization: b
       </section>
 
       <section className="proof-strip wrap" aria-label="프로젝트 요약">
-        <div><span className="proof-label">01 / STRUCTURE</span><strong>Legacy → Next.js</strong><small>서비스 이관과 구조 정리</small></div>
-        <div><span className="proof-label">02 / CONTRACT</span><strong>API → UI</strong><small>계약부터 화면까지 연결</small></div>
-        <div><span className="proof-label">03 / DELIVERY</span><strong>AI + Verification</strong><small>위임과 독립 검증을 함께</small></div>
-        <div className="proof-note">17년 동안 쌓은 FE 경험을<br />실제 작업과 개인 데모로 보여줍니다</div>
+        <div><span className="proof-label">01 / MIGRATION</span><strong>레거시 화면 11개</strong><small>Next.js 모노레포 통합</small></div>
+        <div><span className="proof-label">02 / API</span><strong>v2 API 약 110개</strong><small>BFF 전환 · 담당 범위 직접 호출 0건</small></div>
+        <div><span className="proof-label">03 / DELIVERY</span><strong>8.3h → 3.3h</strong><small>담당 FE 일감 평균 · 1~11월 전년 동기 · 검토 포함</small></div>
+        <div className="proof-note">구조를 정하고, 구현을 나누고,<br />완료 기준과 검증 결과까지 확인합니다</div>
       </section>
 
       <section className="roadmap-section wrap" id="roadmap" aria-labelledby="roadmap-title">
